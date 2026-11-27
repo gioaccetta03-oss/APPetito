@@ -5,6 +5,7 @@ from datetime import datetime
 from backend import db, impact
 from backend.models import (
     USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
+    CONVERSATIONS, MESSAGES,
     KIND_FOOD, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
 )
 
@@ -121,6 +122,41 @@ def get_pending_requests_for_owner(user_id):
     """Meal requests waiting on this user, as host, to accept or decline."""
     my_post_ids = {post["id"] for post in db.get(POSTS, {"user_id": user_id})}
     return [m for m in db.get(MATCHES, {"status": MATCH_REQUESTED}) if m["post_id"] in my_post_ids]
+
+
+def get_conversation(conversation_id):
+    rows = db.get(CONVERSATIONS, {"id": conversation_id})
+    return rows[0] if rows else None
+
+
+def get_conversation_for_match(match_id):
+    rows = db.get(CONVERSATIONS, {"match_id": match_id})
+    return rows[0] if rows else None
+
+
+def get_conversations_for_user(user_id):
+    """Every conversation `user_id` is part of (as seeker or owner), most recently active first."""
+    seeker_rows = db.get(CONVERSATIONS, {"seeker_id": user_id})
+    owner_rows = db.get(CONVERSATIONS, {"owner_id": user_id})
+    conversations = {row["id"]: row for row in seeker_rows + owner_rows}.values()
+    return sorted(conversations, key=lambda row: parse_ts(row["last_message_at"]), reverse=True)
+
+
+def get_messages(conversation_id):
+    """A conversation's messages, oldest first."""
+    messages = db.get(MESSAGES, {"conversation_id": conversation_id})
+    return sorted(messages, key=lambda row: parse_ts(row["sent_at"]))
+
+
+def get_unread_count(conversation_id, viewer_id):
+    """Messages in this conversation not sent by `viewer_id` that they haven't read yet."""
+    count = 0
+    for message in get_messages(conversation_id):
+        if str(message.get("sender_id") or "") == str(viewer_id):
+            continue
+        if not message.get("read_at"):
+            count += 1
+    return count
 
 
 def _impact_inputs_for_match(match):

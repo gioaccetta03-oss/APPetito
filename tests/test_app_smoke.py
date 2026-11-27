@@ -63,9 +63,22 @@ def test_map_page_runs():
     assert not at.exception
 
 
-def test_messages_placeholder_runs():
+def test_messages_page_runs():
     at = _logged_in_app()
     at.switch_page("frontend/pages/messages.py").run()
+    assert not at.exception
+
+
+def test_conversation_page_runs_as_owner_with_pending_request():
+    at = _logged_in_app()
+    at.session_state["selected_conversation_id"] = "1"  # seed: Hana requesting Luca's yogurts
+    at.switch_page("frontend/pages/conversation.py").run()
+    assert not at.exception
+
+
+def test_conversation_page_without_a_selected_conversation_stops_cleanly():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/conversation.py").run()
     assert not at.exception
 
 

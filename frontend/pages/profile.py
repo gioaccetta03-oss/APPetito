@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Profile: my posts, requests to answer, my reservations, reviews, personal impact."""
+"""Profile: my posts, my reservations, reviews, personal impact.
+
+Requests are answered from the chat now (see conversation.py) -- there is no
+separate "requests to answer" tab here any more.
+"""
 from datetime import datetime
 
 import streamlit as st
 
 from backend import queries, services
-from backend.models import MATCH_ACCEPTED
+from backend.models import MATCH_ACCEPTED, MATCH_DONE
 from frontend import session
 from frontend.components.impact_metrics import render_impact_metrics
 
@@ -28,8 +32,8 @@ st.subheader("🌍 Your personal impact")
 kg, co2, euros = queries.get_user_impact(user["id"])
 render_impact_metrics(kg, co2, euros)
 
-tab_posts, tab_requests, tab_reservations, tab_reviews = st.tabs(
-    ["My posts", "Requests to answer", "My reservations", "Reviews received"]
+tab_posts, tab_reservations, tab_reviews = st.tabs(
+    ["My posts", "My reservations", "Reviews received"]
 )
 
 with tab_posts:
@@ -49,31 +53,6 @@ with tab_posts:
                 st.rerun()
         st.divider()
 
-with tab_requests:
-    pending = queries.get_pending_requests_for_owner(user["id"])
-    if not pending:
-        st.info("No pending requests right now.")
-    for match in pending:
-        post = queries.get_post_detail(match["post_id"])
-        requester = queries.get_user(match["requester_id"])
-        deadline = services.request_deadline(match, post)
-        past_deadline = now > deadline
-
-        st.markdown(f"**{requester['name']}** wants a seat at **{post['title']}**")
-        st.caption(f"Answer by {deadline.strftime('%a %d %b, %H:%M')}"
-                   + (" — deadline passed" if past_deadline else ""))
-        cols = st.columns(2)
-        if cols[0].button("Accept", key=f"accept_{match['id']}", disabled=past_deadline):
-            try:
-                services.accept_request(match["id"], now=now)
-                st.rerun()
-            except services.ServiceError as error:
-                st.error(str(error))
-        if cols[1].button("Decline", key=f"decline_{match['id']}"):
-            services.decline_request(match["id"], now=now)
-            st.rerun()
-        st.divider()
-
 with tab_reservations:
     my_matches = queries.get_matches_requested_by(user["id"])
     if not my_matches:
@@ -81,7 +60,7 @@ with tab_reservations:
     for match in my_matches:
         post = queries.get_post_detail(match["post_id"])
         st.markdown(f"**{post['title']}** — status: {match['status']}")
-        if match["status"] == MATCH_ACCEPTED:
+        if match["status"] in (MATCH_ACCEPTED, MATCH_DONE):
             owner = post["owner"]
             review = queries.get_review_for_match(match["id"], user["id"])
             if review:

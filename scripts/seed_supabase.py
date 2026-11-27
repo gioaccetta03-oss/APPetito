@@ -25,6 +25,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 TABLE_ORDER = [
     "users", "ingredients", "posts", "food", "meals",
     "post_ingredient", "matches", "reviews", "views",
+    "conversations", "messages",
 ]
 
 

@@ -11,15 +11,17 @@ POST_INGREDIENT = "post_ingredient"
 MATCHES = "matches"
 REVIEWS = "reviews"
 VIEWS = "views"
+CONVERSATIONS = "conversations"
+MESSAGES = "messages"
 
 ALL_TABLES = [
     USERS, INGREDIENTS, POSTS, FOOD, MEALS,
-    POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
+    POST_INGREDIENT, MATCHES, REVIEWS, VIEWS, CONVERSATIONS, MESSAGES,
 ]
 
 # tables that use a simple auto-incrementing "id" column (others use a
 # natural key such as post_id, or no key at all like `views`)
-ID_TABLES = [USERS, INGREDIENTS, POSTS, MATCHES, REVIEWS]
+ID_TABLES = [USERS, INGREDIENTS, POSTS, MATCHES, REVIEWS, CONVERSATIONS, MESSAGES]
 
 # --- posts ---
 KIND_FOOD = "food"

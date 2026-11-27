@@ -9,3 +9,5 @@ select setval(pg_get_serial_sequence('ingredients', 'id'), (select max(id) from 
 select setval(pg_get_serial_sequence('posts', 'id'), (select max(id) from posts));
 select setval(pg_get_serial_sequence('matches', 'id'), (select max(id) from matches));
 select setval(pg_get_serial_sequence('reviews', 'id'), (select max(id) from reviews));
+select setval(pg_get_serial_sequence('conversations', 'id'), (select max(id) from conversations));
+select setval(pg_get_serial_sequence('messages', 'id'), (select max(id) from messages));

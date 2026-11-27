@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Post detail: full info, "why this match?", and the Reserve button."""
+"""Post detail: full info, "why this match?", and the Request button.
+
+Requesting opens a conversation and sends you straight there -- see
+backend/services.request_item() and frontend/pages/conversation.py.
+"""
 from datetime import datetime
 
 import streamlit as st
 
-from backend import impact, queries, scoring, services
+from backend import demo_bot, queries, scoring, services
 from frontend import session, style
 from frontend.components.diet_badges import render_diet_badges
-from frontend.components.impact_metrics import render_impact_metrics
 from frontend.components.score_breakdown import render_score_breakdown
 
 session.require_login()
@@ -49,14 +52,7 @@ if post["kind"] == "food":
     price = float(food["price_eur"])
     price_text = "Free" if price == 0 else f"{price:.2f} EUR"
     st.subheader(f"{price_text} · {food['quantity_kg']} kg · expires {post['expiry_at'].strftime('%a %d %b, %H:%M')}")
-    can_reserve = post["status"] == "open" and not is_own_post
-    if st.button("✅ Reserve this item", disabled=not can_reserve, type="primary"):
-        try:
-            services.reserve_food(post_id, user["id"], now=now)
-            st.session_state["celebration"] = {"post_id": post_id, "kind": "food"}
-            st.rerun()
-        except services.ServiceError as error:
-            st.error(str(error))
+    can_request = post["status"] == "open" and not is_own_post
 else:
     meal = post["meal"]
     price = float(meal["price_eur"])
@@ -66,29 +62,14 @@ else:
         f"· {meal['seats_left']} seats left"
     )
     can_request = post["status"] == "open" and int(meal["seats_left"]) > 0 and not is_own_post
-    if st.button("🙋 Request a seat", disabled=not can_request, type="primary"):
-        try:
-            services.request_seat(post_id, user["id"], now=now)
-            st.session_state["celebration"] = {"post_id": post_id, "kind": "meal"}
-            st.rerun()
-        except services.ServiceError as error:
-            st.error(str(error))
 
-celebration = st.session_state.get("celebration")
-if celebration and celebration["post_id"] == post_id:
-    st.balloons()
-    if celebration["kind"] == "food":
-        st.success("You're in! 🎉 This item is yours.")
-        kg, co2, euros = impact.impact_for_kg(post["food"]["quantity_kg"], post["ingredients"])
-    else:
-        st.success("Request sent! The host will confirm soon.")
-        kg, co2, euros = impact.impact_for_meal_seat(post["ingredients"])
-
-    st.write(f"📧 Contact the owner at: {post['owner']['email']}")
-    st.info("Remember to meet in a common area on campus to hand it over.")
-    st.subheader("Impact of this item")
-    render_impact_metrics(kg, co2, euros)
-
-    if st.button("Back to Feed"):
-        del st.session_state["celebration"]
-        st.switch_page("frontend/pages/feed.py")
+if st.button("\U0001f64b Request", disabled=not can_request, type="primary"):
+    try:
+        match, conversation = services.request_item(post_id, user["id"], now=now)
+        # The owner is always an NPC here (you can't request your own post),
+        # so the demo bot plays their side -- see backend/demo_bot.py.
+        demo_bot.schedule_reply(match["id"], conversation["id"], now=now)
+        st.session_state["selected_conversation_id"] = conversation["id"]
+        st.switch_page("frontend/pages/conversation.py")
+    except services.ServiceError as error:
+        st.error(str(error))

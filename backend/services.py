@@ -2,13 +2,14 @@
 """Business logic: the only place allowed to call db.insert()/db.update().
 
 Pages call these functions, never backend.db directly, so every rule about
-*when* a reservation, acceptance or review is allowed lives in one place.
+*when* a request, acceptance or review is allowed lives in one place.
 """
 from datetime import datetime, timedelta
 
 from backend import db, queries
 from backend.models import (
     POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
+    CONVERSATIONS, MESSAGES,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
 )
@@ -24,47 +25,73 @@ def _now_str(now):
     return (now or datetime.now()).strftime(TS_FORMAT)
 
 
-def reserve_food(post_id, user_id, now=None):
-    """First come, first served: reserving food is accepted immediately."""
+# --- requesting an item -----------------------------------------------------
+
+def request_item(post_id, seeker_id, now=None):
+    """Ask for a food item, or a seat at a meal. Always starts as `requested`
+    -- even food no longer auto-accepts, see accept_request(). Opens a
+    conversation with an automatic first message from the seeker, and the
+    seeker lands directly in that chat.
+    """
+    now = now or datetime.now()
     post = queries.get_post(post_id)
-    if post is None or post["status"] != "open":
-        raise ServiceError("This item is no longer available.")
-    if str(post["user_id"]) == str(user_id):
-        raise ServiceError("You can't reserve your own post.")
+    if post is None or post["status"] != STATUS_OPEN:
+        raise ServiceError("This post is no longer available.")
+    if str(post["user_id"]) == str(seeker_id):
+        raise ServiceError("You can't request your own post.")
+
+    already_active = [
+        m for m in db.get(MATCHES, {"post_id": post_id, "requester_id": seeker_id})
+        if m["status"] in (MATCH_REQUESTED, MATCH_ACCEPTED)
+    ]
+    if already_active:
+        raise ServiceError("You already have a request for this post.")
+
     match = db.insert(MATCHES, {
         "post_id": post_id,
-        "requester_id": user_id,
-        "status": MATCH_ACCEPTED,
-        "requested_at": _now_str(now),
-        "responded_at": _now_str(now),
-    })
-    db.update(POSTS, {"id": post_id}, {"status": STATUS_MATCHED})
-    return match
-
-
-def request_seat(post_id, user_id, now=None):
-    """Ask to join a meal. The host still has to accept, see accept_request()."""
-    post = queries.get_post(post_id)
-    if post is None or post["status"] != "open":
-        raise ServiceError("This meal is no longer open for requests.")
-    if str(post["user_id"]) == str(user_id):
-        raise ServiceError("You can't request a seat at your own meal.")
-    return db.insert(MATCHES, {
-        "post_id": post_id,
-        "requester_id": user_id,
+        "requester_id": seeker_id,
         "status": MATCH_REQUESTED,
         "requested_at": _now_str(now),
-        "responded_at": None,  # empty until the host answers
+        "responded_at": None,
     })
+    conversation = db.insert(CONVERSATIONS, {
+        "match_id": match["id"],
+        "seeker_id": seeker_id,
+        "owner_id": post["user_id"],
+        "created_at": _now_str(now),
+        "last_message_at": _now_str(now),
+    })
+    owner = queries.get_user(post["user_id"])
+    send_message(conversation["id"], seeker_id,
+                 f"Hi {owner['name']}! I'd like {post['title']} \U0001f642", now=now)
+    return match, conversation
 
 
 def request_deadline(match, post_detail):
-    """Last moment the host can still accept this meal request: 12h after the
-    request, but always at least 6h before the meal itself happens."""
-    requested_at = queries.parse_ts(match["requested_at"])
-    twelve_hours_after_request = requested_at + timedelta(hours=12)
-    six_hours_before_event = post_detail["event_at"] - timedelta(hours=6)
-    return min(twelve_hours_after_request, six_hours_before_event)
+    """Last moment the owner can still accept this request.
+
+    Meals: 12h after the request, but always at least 6h before the event.
+    Food: any time before the item's expiry.
+    """
+    if post_detail["kind"] == KIND_MEAL:
+        requested_at = queries.parse_ts(match["requested_at"])
+        twelve_hours_after_request = requested_at + timedelta(hours=12)
+        six_hours_before_event = post_detail["event_at"] - timedelta(hours=6)
+        return min(twelve_hours_after_request, six_hours_before_event)
+    return post_detail["expiry_at"]
+
+
+def _decline_other_requests(post_id, except_match_id, now):
+    """Once a post is fully matched, every other pending request for it is
+    automatically declined, with a system message in each of their chats."""
+    others = [m for m in db.get(MATCHES, {"post_id": post_id, "status": MATCH_REQUESTED})
+              if m["id"] != except_match_id]
+    for other in others:
+        db.update(MATCHES, {"id": other["id"]}, {"status": MATCH_REJECTED, "responded_at": _now_str(now)})
+        conversation = queries.get_conversation_for_match(other["id"])
+        if conversation:
+            send_message(conversation["id"], None,
+                         "Sorry, this post was already matched with someone else.", now=now)
 
 
 def accept_request(match_id, now=None):
@@ -77,30 +104,50 @@ def accept_request(match_id, now=None):
     if now > request_deadline(match, detail):
         raise ServiceError("The deadline to accept this request has passed.")
 
-    seats_left = int(detail["meal"]["seats_left"]) - 1
-    if seats_left < 0:
-        raise ServiceError("No seats left for this meal.")
-    db.update(MEALS, {"post_id": match["post_id"]}, {"seats_left": seats_left})
-    if seats_left == 0:
+    if detail["kind"] == KIND_MEAL:
+        seats_left = int(detail["meal"]["seats_left"]) - 1
+        if seats_left < 0:
+            raise ServiceError("No seats left for this meal.")
+        db.update(MEALS, {"post_id": match["post_id"]}, {"seats_left": seats_left})
+        post_is_full = seats_left == 0
+    else:
+        post_is_full = True  # food has exactly one "seat"
+
+    if post_is_full:
         db.update(POSTS, {"id": match["post_id"]}, {"status": STATUS_MATCHED})
+        _decline_other_requests(match["post_id"], except_match_id=match_id, now=now)
 
     rows = db.update(MATCHES, {"id": match_id}, {"status": MATCH_ACCEPTED, "responded_at": _now_str(now)})
+
+    conversation = queries.get_conversation_for_match(match_id)
+    if conversation:
+        send_message(conversation["id"], None,
+                     "Request accepted! Remember to meet in a common area on campus \U0001f642", now=now)
     return rows[0] if rows else None
 
 
 def decline_request(match_id, now=None):
+    now = now or datetime.now()
     match = queries.get_match(match_id)
     if match is None or match["status"] != MATCH_REQUESTED:
         raise ServiceError("This request can no longer be declined.")
     rows = db.update(MATCHES, {"id": match_id}, {"status": MATCH_REJECTED, "responded_at": _now_str(now)})
+    conversation = queries.get_conversation_for_match(match_id)
+    if conversation:
+        send_message(conversation["id"], None, "Request declined.", now=now)
     return rows[0] if rows else None
 
 
-def mark_done(match_id):
+def mark_done(match_id, now=None):
+    now = now or datetime.now()
     match = queries.get_match(match_id)
     if match is None or match["status"] != MATCH_ACCEPTED:
         raise ServiceError("Only an accepted match can be marked as done.")
     rows = db.update(MATCHES, {"id": match_id}, {"status": MATCH_DONE})
+    conversation = queries.get_conversation_for_match(match_id)
+    if conversation:
+        send_message(conversation["id"], None,
+                     "Marked as done! Leave a review from your Profile \U0001f31f", now=now)
     return rows[0] if rows else None
 
 
@@ -116,6 +163,34 @@ def leave_review(match_id, reviewer_id, reviewee_id, rating, comment, now=None):
         "created_at": _now_str(now),
     })
 
+
+# --- chat --------------------------------------------------------------------
+
+def send_message(conversation_id, sender_id, text, now=None):
+    """`sender_id=None` for an automatic system message (e.g. "Request accepted!")."""
+    now = now or datetime.now()
+    message = db.insert(MESSAGES, {
+        "conversation_id": conversation_id,
+        "sender_id": sender_id,
+        "text": text,
+        "sent_at": _now_str(now),
+        "read_at": None,
+    })
+    db.update(CONVERSATIONS, {"id": conversation_id}, {"last_message_at": _now_str(now)})
+    return message
+
+
+def mark_conversation_read(conversation_id, viewer_id, now=None):
+    """Mark every message `viewer_id` didn't send as read -- call this when they open the chat."""
+    now = now or datetime.now()
+    for message in queries.get_messages(conversation_id):
+        if str(message.get("sender_id") or "") == str(viewer_id):
+            continue
+        if not message.get("read_at"):
+            db.update(MESSAGES, {"id": message["id"]}, {"read_at": _now_str(now)})
+
+
+# --- creating posts ------------------------------------------------------------
 
 def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_eur,
                       expiry_at, ingredient_ids, now=None):
