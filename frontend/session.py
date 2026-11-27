@@ -15,6 +15,10 @@ _SESSION_KEY = "user_id"
 
 DEMO_USER_ID = "1"
 
+# A made-up value that only fills the login screen's password box (shown as
+# dots). It protects nothing and is never checked -- never put a real one here.
+DEMO_LOGIN_PASSWORD = "demo-giulia"
+
 
 def get_current_user_id():
     return st.session_state.get(_SESSION_KEY)

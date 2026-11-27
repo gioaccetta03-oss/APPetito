@@ -2,8 +2,8 @@
 """Home: the first page -- logo, tagline and the login form (mockup 00).
 
 There is one demo account and no real verification yet: "Log in" always signs
-that account in. The password box is only there for the look of the screen --
-its value is never read, checked or stored. A real student-e-mail check can be
+that account in. Both boxes come pre-filled with that account's e-mail and a
+made-up password; their values are never read, checked or stored. A real student-e-mail check can be
 plugged into session.log_in() later without touching any other page. "Forgot
 password?" and "Sign up" just say they aren't available in the demo.
 """
@@ -11,6 +11,7 @@ from html import escape
 
 import streamlit as st
 
+from backend import queries
 from frontend import session
 from frontend.i18n import t
 from frontend.icons import tomato_icon
@@ -77,10 +78,13 @@ with st.container(key="login"):
         unsafe_allow_html=True,
     )
 
-    st.text_input(t("login_email_label"), key="login_email", placeholder=t("login_email_placeholder"),
+    demo_user = queries.get_user(session.DEMO_USER_ID) or {}
+    st.text_input(t("login_email_label"), value=demo_user.get("email", ""), key="login_email",
+                  placeholder=t("login_email_placeholder"),
                   label_visibility="collapsed", autocomplete="off")
     # "new-password" stops browsers filling in a real saved password here
-    st.text_input(t("password"), key="login_password", type="password", placeholder=t("password"),
+    st.text_input(t("password"), value=session.DEMO_LOGIN_PASSWORD, key="login_password",
+                  type="password", placeholder=t("password"),
                   label_visibility="collapsed", autocomplete="new-password")
 
     with st.container(key="forgot"):

@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from backend import queries
+
 APP_PY = str(Path(__file__).resolve().parent.parent / "app.py")
 TIMEOUT = 15  # generous: the first pandas import in a test run can be slow
 
@@ -199,6 +201,9 @@ def test_login_page_has_the_form_and_demo_notices():
     at = _app()
     at.run()
     assert {"login_email", "login_password"} <= {box.key for box in at.text_input}
+    # both come pre-filled for the demo account
+    assert at.text_input(key="login_email").value == queries.get_user("1")["email"]
+    assert at.text_input(key="login_password").value
     for key in ("forgot_btn", "signup_btn"):
         at.button(key=key).click().run()
         assert not at.exception and at.info
