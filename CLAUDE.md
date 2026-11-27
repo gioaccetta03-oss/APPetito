@@ -2,28 +2,36 @@
 
 Guidance for anyone (human or AI) working in this repo during the hackathon.
 
-## Styling rules (design-system redesign, see HANDOFF.md for status)
+## Styling rules
 
-- Design tokens (colours, fonts, radii) live in `frontend/theme.py`; call
-  `inject_global_css()` once per run, from `app.py`, **before** the page
+- Design tokens (colours, fonts, radii, phone width) live in `frontend/theme.py`
+  (`COLORS`, `COLORBLIND_COLORS`, `AVATAR_PALETTE`, `FONT_DISPLAY`, `FONT_BODY`);
+  read them through `active_colors()`. Never hardcode a brand colour elsewhere.
+  `.streamlit/config.toml` mirrors them for native widgets.
+- **Colour meaning:** green (`leaf`) = Seek / "Save me a seat" and meals, with a
+  bowl icon; red (`tomato`) = Offer / "I'll set the table" and food to rescue,
+  with a tub icon. Colour-blind mode swaps them for blue / orange, so always use
+  `active_colors()` and never rely on colour alone.
+- Call `inject_global_css()` once per run, from `app.py`, **before** the page
   runs (as is `render_bottom_nav`), so a page ending in `st.stop()` keeps its
   styling and bar.
 - Every page calls `frontend/components/header.header(...)` once; it provides
   back, title, avatar (-> own profile) and the settings gear.
-- A keyed container sits inside an unnamed layout wrapper: to size it in a
-  flex row, target `parent > div:has(> .st-key-name)` too.
+- Style a specific element with `st.container(key="some_name")` (or a widget's
+  own `key=`) and target `.st-key-some_name` -- never rely on auto-generated
+  class names. `[class*="st-key-x_"]` also matches widget keys containing `x_`.
+- A keyed container sits inside an unnamed layout wrapper: to size it in a flex
+  row, target `parent > div:has(> .st-key-name)` too.
 - Columns are forced not to wrap, so a real phone looks like the desktop demo.
+- **A button's label text lives in a nested `button p`, not on the `<button>`
+  itself.** Always add a `button p` selector for `font-size`/`color`.
+- Buttons take plain text only: paint SVG icons with CSS masks
+  (`icons.data_uri(name)`). A whole clickable card = a transparent button laid
+  over it (see `components/post_card.py`).
+- A widget value that must survive leaving its page (filters, Settings) goes in
+  `filters.SHARED_KEYS`; Streamlit forgets it otherwise.
 - After editing a module under `frontend/`, restart `streamlit run` before
   judging the result -- imported modules can stay cached.
-  Never hardcode a colour/font elsewhere.
-- Style a specific element with `st.container(key="some_name")` (or a
-  widget's own `key=`), then target `.st-key-some_name` in CSS -- never rely
-  on Streamlit's auto-generated class names.
-- **A button's label text lives in a nested `button p`, not on the
-  `<button>` itself.** Setting `font-size`/`color` on the button alone will
-  not reliably reach the label -- always add a second selector for
-  `button p` too (confirmed: Streamlit's own stylesheet sets the `p`'s
-  font-size directly, overriding inheritance).
 - `st.session_state["mode"]` is `"seek"` | `"offer"` | unset -- not a bare
   boolean. Feed/Map require `mode == "seek"`; the bottom nav shows 4 tabs
   (green) for `"seek"`, 2 tabs (red if `"offer"`, muted otherwise) for
@@ -86,6 +94,13 @@ Guidance for anyone (human or AI) working in this repo during the hackathon.
   fall back to a plain average.
 - Timestamps are naive local time (Europe/Paris, no time zone), stored as
   `"%Y-%m-%d %H:%M:%S"` strings in CSV mode.
+- Demo CSVs write dates relative to load time (`now-5m`, `day+1 20:00`,
+  `next(13:30) 20:00`), see `backend/seed_dates.py`. Quote any CSV value that
+  contains a comma.
+- A post's exact address (`address_private`) is shown only after acceptance;
+  maps use `geo.public_coordinates()` only.
+- Tests run on the frozen `tests/fixtures/data/`; `tests/test_seed.py` checks the
+  real demo data.
 - Table names stay plural (`users`, `matches`) to dodge the reserved words `user`/`match`.
 
 ## No brand names
