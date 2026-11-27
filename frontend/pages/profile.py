@@ -10,13 +10,14 @@ import streamlit as st
 
 from backend import queries, services
 from backend.models import MATCH_ACCEPTED, MATCH_DONE
-from frontend import session
+from frontend import photos, session
 from frontend.components.impact_metrics import render_impact_metrics
 
 session.require_login()
 user = session.get_current_user()
 now = datetime.now()
 
+photos.render_avatar(user.get("photo_url"), width=96)
 st.title(f"👤 {user['name']}")
 
 if st.session_state.pop("just_published", False):

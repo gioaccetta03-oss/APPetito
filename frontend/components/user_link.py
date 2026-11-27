@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-"""One reusable way to show a user's name (+ rating) that opens their public
-profile -- used everywhere a name appears: Feed cards, Map, post detail,
-chat, Messages, reviews.
+"""One reusable way to show a user's avatar + name (+ rating) that opens
+their public profile -- used everywhere a name appears: Feed cards, Map,
+post detail, chat, Messages, reviews.
 """
 import streamlit as st
 
 from backend import queries
+from frontend import photos
 
 
-def render_user_link(user, context, show_rating=True):
+def render_user_link(user, context, show_rating=True, avatar_width=32):
     """`context` just has to be unique per place this is called from on a
     page (e.g. "card_12", "chat_header"), so button keys never collide."""
     if user is None:
@@ -20,6 +21,10 @@ def render_user_link(user, context, show_rating=True):
         rating = queries.get_user_rating(user["id"])
         label += f" ⭐ {rating}" if rating else " (new user)"
 
-    if st.button(label, key=f"user_link_{context}_{user['id']}"):
-        st.session_state["viewed_user_id"] = user["id"]
-        st.switch_page("frontend/pages/public_profile.py")
+    col_avatar, col_button = st.columns([1, 6], vertical_alignment="center")
+    with col_avatar:
+        photos.render_avatar(user.get("photo_url"), width=avatar_width)
+    with col_button:
+        if st.button(label, key=f"user_link_{context}_{user['id']}"):
+            st.session_state["viewed_user_id"] = user["id"]
+            st.switch_page("frontend/pages/public_profile.py")

@@ -9,7 +9,7 @@ from datetime import datetime
 import streamlit as st
 
 from backend import demo_bot, queries, services
-from frontend import session, style
+from frontend import photos, session, style
 from frontend.components.user_link import render_user_link
 
 session.require_login()
@@ -93,8 +93,10 @@ def render_chat():
         if not sender_id:
             st.chat_message("ai", avatar="ℹ️").write(message["text"])
         else:
-            role = "user" if str(sender_id) == str(user["id"]) else "assistant"
-            st.chat_message(role).write(message["text"])
+            is_self = str(sender_id) == str(user["id"])
+            role = "user" if is_self else "assistant"
+            avatar_photo = user.get("photo_url") if is_self else other_user.get("photo_url")
+            st.chat_message(role, avatar=photos.resolve(avatar_photo, photos.FALLBACK_AVATAR)).write(message["text"])
 
     new_text = st.chat_input("Message...")
     if new_text:

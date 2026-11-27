@@ -33,3 +33,9 @@ create table if not exists messages (
   sent_at timestamp not null default now(),
   read_at timestamp
 );
+
+-- ---------------------------------------------------------------------------
+-- Step 6: pictures. Create a PUBLIC Storage bucket named "photos" in the
+-- Supabase dashboard (Storage -> New bucket -> Public) before uploads work.
+-- ---------------------------------------------------------------------------
+alter table posts add column if not exists photo_url text;

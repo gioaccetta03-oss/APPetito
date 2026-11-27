@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 
 import streamlit as st
 
-from backend import db, services
+from backend import db, photos, services
 from backend.models import INGREDIENTS, KIND_FOOD, KIND_MEAL
 from frontend import session
 from frontend.components.diet_badges import render_diet_badges
@@ -30,6 +30,7 @@ if chosen_ingredients:
 with st.form("offer_form", clear_on_submit=True):
     title = st.text_input("Title", placeholder="e.g. 3 yogurts expiring tomorrow")
     description = st.text_area("Description")
+    photo = st.file_uploader("Photo (optional)", type=["jpg", "jpeg", "png"])
 
     sealed = False
     if kind == KIND_FOOD:
@@ -48,6 +49,7 @@ with st.form("offer_form", clear_on_submit=True):
 
 if submitted:
     try:
+        photo_url = photos.save_photo(photo, prefix=f"post_{user['id']}")
         if kind == KIND_FOOD:
             if not sealed:
                 raise services.ServiceError("Food posts must be sealed/packaged for food safety.")
@@ -56,6 +58,7 @@ if submitted:
                 user["id"], user["lat"], user["lng"], title, description,
                 quantity_kg, price_eur, expiry_at,
                 [row["id"] for row in chosen_ingredients],
+                photo_url=photo_url,
             )
         else:
             event_at = datetime.combine(event_date, event_time)
@@ -63,6 +66,7 @@ if submitted:
                 user["id"], user["lat"], user["lng"], title, description,
                 event_at, seats_total, price_eur,
                 [row["id"] for row in chosen_ingredients],
+                photo_url=photo_url,
             )
         st.session_state["just_published"] = True
         st.switch_page("frontend/pages/profile.py")

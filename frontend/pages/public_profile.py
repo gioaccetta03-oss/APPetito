@@ -4,7 +4,7 @@ name anywhere in the app (see frontend/components/user_link.py)."""
 import streamlit as st
 
 from backend import queries, scoring
-from frontend import session, style
+from frontend import photos, session, style
 from frontend.components.impact_metrics import render_impact_metrics
 from frontend.components.post_card import render_post_card
 
@@ -24,6 +24,7 @@ if st.button("← Back"):
     del st.session_state["viewed_user_id"]
     st.switch_page("frontend/pages/feed.py")
 
+photos.render_avatar(user.get("photo_url"), width=96)
 st.title(f"\U0001f464 {user['name']}")
 rating = queries.get_user_rating(user["id"])
 st.caption(f"⭐ {rating}/5" if rating else "New user -- no reviews yet")

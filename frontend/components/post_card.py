@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import streamlit as st
 
-from frontend import style
+from frontend import photos, style
 from frontend.components.diet_badges import render_diet_badges
 from frontend.components.user_link import render_user_link
 
@@ -33,6 +33,7 @@ def render_post_card(post, distance_km=None, score=None):
 
             render_diet_badges(post["ingredients"])
         with right:
+            photos.render_post_image(post.get("photo_url"))
             if score is not None:
                 st.metric("Match", f"{score:.0f}%")
             clicked = st.button("View", key=f"view_{post['id']}", use_container_width=True)

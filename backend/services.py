@@ -193,14 +193,14 @@ def mark_conversation_read(conversation_id, viewer_id, now=None):
 # --- creating posts ------------------------------------------------------------
 
 def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_eur,
-                      expiry_at, ingredient_ids, now=None):
+                      expiry_at, ingredient_ids, photo_url=None, now=None):
     """Offer a food item. `sealed/packaged` is required for food safety --
     the page must have the checkbox ticked before calling this."""
     if not title.strip():
         raise ServiceError("Please give your post a title.")
     post = db.insert(POSTS, {
         "user_id": user_id, "kind": KIND_FOOD, "title": title.strip(), "description": description.strip(),
-        "status": STATUS_OPEN, "sealed_packaged": "1", "lat": lat, "lng": lng,
+        "status": STATUS_OPEN, "sealed_packaged": "1", "photo_url": photo_url, "lat": lat, "lng": lng,
         "created_at": _now_str(now),
     })
     db.insert(FOOD, {
@@ -213,13 +213,13 @@ def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_e
 
 
 def create_meal_post(user_id, lat, lng, title, description, event_at, seats_total,
-                      price_eur, ingredient_ids, now=None):
+                      price_eur, ingredient_ids, photo_url=None, now=None):
     """Offer a dinner invitation."""
     if not title.strip():
         raise ServiceError("Please give your post a title.")
     post = db.insert(POSTS, {
         "user_id": user_id, "kind": KIND_MEAL, "title": title.strip(), "description": description.strip(),
-        "status": STATUS_OPEN, "sealed_packaged": "", "lat": lat, "lng": lng,
+        "status": STATUS_OPEN, "sealed_packaged": "", "photo_url": photo_url, "lat": lat, "lng": lng,
         "created_at": _now_str(now),
     })
     db.insert(MEALS, {

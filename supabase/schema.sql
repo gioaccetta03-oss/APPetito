@@ -56,6 +56,7 @@ create table if not exists posts (
   description text,
   status text not null default 'open' check (status in ('open', 'matched', 'closed')),
   sealed_packaged smallint,        -- food only: 1 = the sealed/packaged checkbox was ticked
+  photo_url text,
   lat double precision not null,
   lng double precision not null,
   created_at timestamp not null default now()
