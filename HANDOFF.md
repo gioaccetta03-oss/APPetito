@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-3 done, next is step 4
+# HANDOFF — design/mockup redesign, steps 1-4 done, next is step 5
 
 A new session should read this file fully before touching anything else.
 
@@ -16,8 +16,8 @@ Approved implementation order (from the user):
 1. ✅ design system + global CSS + header + bottom bar fixes + remove sidebar/filters popover + gear everywhere
 2. ✅ welcome screen (matches `02-welcome.png`, checked at 390x844 and 1440x900)
 3. ✅ feed cards + pills + review prompt + moments + FAB
-4. ⬜ map with custom clickable pins + bottom card  **<- next**
-5. ⬜ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
+4. ✅ map with custom clickable pins + bottom card
+5. ⬜ **(next)** messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
 6. ⬜ profile (stats, follow, message, photos/reviews tabs)
 7. ⬜ Offer home + Host a meal + Give away food forms
 8. ⬜ post detail restyle
@@ -137,6 +137,21 @@ PHONE_WIDTH = "440px"
   Moments have no photos until step 9 seeds them.
 - Tests: 98 passing (`tests/test_feed.py` new).
 
+## What step 4 delivered
+
+- `pages/map.py` + `components/map_pins.py`; `backend/geo.public_coordinates`
+  (150-300 m, deterministic from post id; computed, no new columns).
+- `streamlit-folium` (chosen: reports the clicked marker, and
+  `feature_group_to_add` swaps pins without resetting zoom/position). The post
+  id rides in an invisible marker tooltip.
+- Tiles: standard OpenStreetMap at 65% opacity. The pale CARTO style now needs
+  an API key, so it differs from the mockup (busier map). Credit line shown.
+- `filters.keep_filter_state()` (called in app.py) keeps filters, category and
+  search when switching Feed/Map. Add new shared widget keys to `SHARED_KEYS`.
+- `header(..., title_widget=fn)` puts a widget (map search) in the title slot.
+- Map height is fixed at 795 px; on taller windows a cream strip shows below.
+- Tests: 162 passing (`tests/test_map.py` new).
+
 ## Gotchas (apply to later screens)
 
 1. A button's label is in `button p`: style `font-size`/`color` there too.
@@ -161,19 +176,18 @@ PHONE_WIDTH = "440px"
 - Community impact block was removed from Welcome and not re-homed (ask user).
 - `style.APP_NAME`/`style.TAGLINE` may be dead code.
 - The demo user is still "Luca Moretti"; becomes Giulia in step 9.
-- Filter widget values may reset when switching pages (Streamlit drops state
-  of widgets not drawn): make Feed/Map stay in sync in step 4.
+- Feed distances are measured to the owner's exact position (shown bucketed).
 - Playwright not installed (step 10). Steps 1-2 were checked in the built-in
   browser instead; colour-blind and dark mode were not re-checked visually.
 
 ## Next actions
 
-1. `pytest -q` (expect 98 passed), then start the app.
-2. Step 4, per the brief's "Seek: Map" section and `04-save-me-a-seat-map.png`:
-   `streamlit-folium` with `folium.DivIcon` SVG pins, light tiles, search bar,
-   All/Meals/Food pills, bottom card for the clicked pin
-   (`last_object_clicked_tooltip`), public coordinates offset 150-300 m,
-   deterministic per post.
+1. `pytest -q` (expect 162 passed), then start the app.
+2. Step 5, per the brief's Messages and Chat sections (`05-messages.png`,
+   `06-chat.png`). Needs `posts.address_private`, `messages.photo_url`
+   (append to `migration_003_design.sql` and `schema.sql`), an `.ics` download,
+   an OpenStreetMap link only after acceptance, quick-reply chips, photo
+   messages. Keep the auto-refresh fragment and the demo bot.
 
 ## Commands
 

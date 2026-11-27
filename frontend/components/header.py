@@ -78,7 +78,7 @@ def _css(user, mode, on_dark):
 
 
 def header(title, back_to=None, user=None, show_avatar=True, center_title=False,
-           mode=None, on_dark=False, size="1.55rem"):
+           mode=None, on_dark=False, size="1.55rem", title_widget=None):
     """`mode` ("seek"/"offer") picks the avatar colour and defaults to the
     session's current mode. `center_title` is the profile layout."""
     mode = mode or st.session_state.get("mode")
@@ -95,13 +95,16 @@ def header(title, back_to=None, user=None, show_avatar=True, center_title=False,
                 st.empty()
 
         with st.container(key="hdr_title"):
-            align = "center" if center_title else "left"
-            color = "color:#FFFFFF !important;" if on_dark else ""
-            st.markdown(
-                f'<div style="font-family:{FONT_DISPLAY};font-weight:700;font-size:{size};'
-                f'line-height:1.15;text-align:{align};{color}">{escape(str(title))}</div>',
-                unsafe_allow_html=True,
-            )
+            if title_widget:
+                title_widget()
+            else:
+                align = "center" if center_title else "left"
+                color = "color:#FFFFFF !important;" if on_dark else ""
+                st.markdown(
+                    f'<div style="font-family:{FONT_DISPLAY};font-weight:700;font-size:{size};'
+                    f'line-height:1.15;text-align:{align};{color}">{escape(str(title))}</div>',
+                    unsafe_allow_html=True,
+                )
 
         if show_avatar and user:
             with st.container(key="hdr_avatar"):

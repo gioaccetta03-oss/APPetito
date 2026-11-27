@@ -33,6 +33,8 @@ def day_time(moment, now):
 def pickup_by(deadline, now):
     """"Pick up by 6 pm" (with the day only when it isn't today)."""
     when = clock(deadline) if deadline.date() == now.date() else day_time(deadline, now)
+    if when.startswith(t("tomorrow")):  # mid-sentence: no capital
+        when = when[0].lower() + when[1:]
     return t("pickup_by", when=when)
 
 

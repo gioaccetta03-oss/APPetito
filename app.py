@@ -8,6 +8,7 @@ import streamlit as st
 
 from frontend import session
 from frontend.components.bottom_nav import render_bottom_nav
+from frontend.filters import keep_filter_state
 from frontend.i18n import t
 from frontend.theme import inject_global_css
 
@@ -34,6 +35,7 @@ current_page = st.navigation(
 # Global CSS and the bar are drawn BEFORE the page runs: a page that calls
 # st.stop() would otherwise be left unstyled and without navigation.
 inject_global_css()
+keep_filter_state()
 if session.get_current_user_id() is not None:
     # Welcome is where a mode gets picked, so its bar is always the 2-tab one.
     render_bottom_nav(

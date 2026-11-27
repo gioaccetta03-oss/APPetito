@@ -16,6 +16,32 @@ EXPIRY_WINDOWS = {"6h": 6, "12h": 12, "24h": 24, "48h": 48, "Any": None}
 MEAL_DATE_CHOICES = ["Any day", "Today", "Tomorrow", "This week", "Pick a date"]
 
 
+# Widget values Feed and Map share. Streamlit forgets the state of a widget
+# that isn't drawn during a run, so app.py re-asserts these on every run.
+SHARED_KEYS = [
+    "filter_max_distance", "filter_max_price", "filter_only_compatible", "filter_sort_by",
+    "filter_expiry_window", "filter_meal_date", "filter_meal_picked_date",
+    "filter_meal_time_range", "feed_category", "map_search",
+]
+
+
+def keep_filter_state():
+    """Call once per run, before the page runs."""
+    for key in SHARED_KEYS:
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
+
+
+def matches_search(post, query):
+    """Case-insensitive search over title, ingredients and the owner's name."""
+    query = (query or "").strip().lower()
+    if not query:
+        return True
+    texts = [post["title"], post["owner"]["name"]]
+    texts += [ingredient["name"] for ingredient in post["ingredients"]]
+    return any(query in str(text).lower() for text in texts)
+
+
 def render_filters(default_kind, compact=False):
     """The category pill row no longer lives here (see feed.py) -- this is
     just the "Filters" popover: distance, price, diet, timing and sort.
@@ -24,9 +50,14 @@ def render_filters(default_kind, compact=False):
 
     label = ":material/tune:" if compact else f":material/tune: {t('filters')}"
     with st.popover(label, help=t("filters")):
-        max_distance_km = st.slider("Max distance (km)", 0.5, 20.0, 10.0, key="filter_max_distance")
-        max_price = st.slider("Max price (EUR)", 0.0, 20.0, 20.0, key="filter_max_price")
-        only_compatible = st.checkbox("Only compatible with my diet", value=True, key="filter_only_compatible")
+        st.session_state.setdefault("filter_max_distance", 10.0)
+        st.session_state.setdefault("filter_max_price", 20.0)
+        st.session_state.setdefault("filter_only_compatible", True)
+        st.session_state.setdefault("filter_meal_time_range", (11, 23))
+        st.session_state.setdefault("filter_expiry_window", "Any")
+        max_distance_km = st.slider("Max distance (km)", 0.5, 20.0, key="filter_max_distance")
+        max_price = st.slider("Max price (EUR)", 0.0, 20.0, key="filter_max_price")
+        only_compatible = st.checkbox("Only compatible with my diet", key="filter_only_compatible")
 
         st.markdown("**Timing**")
         expiry_hours = None
@@ -34,14 +65,14 @@ def render_filters(default_kind, compact=False):
         meal_picked_date = None
         meal_time_range = None
         if kind == "food":
-            expiry_label = st.selectbox("Expires within", list(EXPIRY_WINDOWS), index=4,
+            expiry_label = st.selectbox("Expires within", list(EXPIRY_WINDOWS),
                                          key="filter_expiry_window")
             expiry_hours = EXPIRY_WINDOWS[expiry_label]
         elif kind == "meal":
             meal_date_choice = st.selectbox("When", MEAL_DATE_CHOICES, key="filter_meal_date")
             if meal_date_choice == "Pick a date":
                 meal_picked_date = st.date_input("Date", key="filter_meal_picked_date")
-            meal_time_range = st.slider("Time of day", 11, 23, (11, 23), key="filter_meal_time_range",
+            meal_time_range = st.slider("Time of day", 11, 23, key="filter_meal_time_range",
                                          format="%d:00")
 
         sort_options = ["Best match", "Closest"]
