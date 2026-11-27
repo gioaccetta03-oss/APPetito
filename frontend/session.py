@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
 """Who is 'logged in' right now.
 
-Demo mode: the user just picks themselves from a list on the Home page.
-Every other page reads/writes the same session_state key through the
-functions below, so swapping in real student-email verification later only
-means changing this one file.
+Demo mode: there is exactly one real account (DEMO_USER_ID). The Home page's
+"Log in" button just sets the session to that id -- no password, no real
+verification. Every other page reads/writes the same session_state key
+through the functions below, so swapping in real student-email verification
+later only means changing log_in() in this one file.
 """
 import streamlit as st
 
 from backend import queries
 
 _SESSION_KEY = "user_id"
+
+DEMO_USER_ID = "1"
 
 
 def get_current_user_id():
@@ -24,6 +27,17 @@ def set_current_user_id(user_id):
 def get_current_user():
     user_id = get_current_user_id()
     return queries.get_user(user_id) if user_id else None
+
+
+def log_in():
+    """Demo login: always signs in as the one demo account."""
+    set_current_user_id(DEMO_USER_ID)
+
+
+def log_out():
+    """Clears the session. The next login starts fresh (back to Welcome)."""
+    st.session_state.pop(_SESSION_KEY, None)
+    st.session_state.pop("mode", None)
 
 
 def require_login():

@@ -15,6 +15,10 @@ create table if not exists users (
   name text not null,
   email text not null unique,
   campus text not null,
+  university text,                         -- institution name, e.g. "ENSAI"
+  age smallint,
+  photo_url text,
+  location_name text,                      -- short label for a pickable named location (Settings)
   lat double precision not null,
   lng double precision not null,
   bio text,

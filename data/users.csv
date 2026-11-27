@@ -1,11 +1,11 @@
-id,name,email,campus,lat,lng,bio,languages,interests,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,allergies,created_at
-1,Luca Moretti,luca.moretti@campus.test,Ker Lann Campus,48.0496,-1.7355,Erasmus student from Milan who loves cooking pasta,it;en,cooking;hiking;music,0,0,0,0,0,0,0,,2026-11-20 09:00:00
-2,Amara Diallo,amara.diallo@campus.test,Ker Lann Campus,48.0515,-1.7425,First-year vegan student new to the city,en;fr,yoga;reading;cooking,0,1,1,0,0,0,0,,2026-11-20 09:05:00
-3,Mei Chen,mei.chen@campus.test,Ker Lann Campus,48.0535,-1.7385,CS student always hungry after lectures,en;zh,gaming;photography,0,0,0,0,0,0,0,nuts,2026-11-20 09:10:00
-4,Yusuf Demir,yusuf.demir@campus.test,Ker Lann Campus,48.0475,-1.7475,Halal only and loves football,en;tr,football;cooking,0,0,0,0,1,0,0,,2026-11-20 09:15:00
-5,Sofia Rossi,sofia.rossi@campus.test,Ker Lann Campus,48.0505,-1.7345,Gluten intolerant exchange student,it;en,art;hiking,1,0,0,0,0,0,0,,2026-11-20 09:20:00
-6,Noah Fischer,noah.fischer@campus.test,Ker Lann Campus,48.0490,-1.7410,Local student who loves hosting dinners,de;en,music;cooking;boardgames,0,0,0,0,0,0,0,,2026-11-20 09:25:00
-7,Elena Petrova,elena.petrova@campus.test,Ker Lann Campus,48.0545,-1.7365,Lactose intolerant plant enthusiast,ru;en,gardening;reading,0,0,1,1,0,0,0,,2026-11-20 09:30:00
-8,Tom Becker,tom.becker@campus.test,Ker Lann Campus,48.0465,-1.7430,Nut allergy basketball player,de;en,basketball;gaming,0,0,0,0,0,1,0,nuts,2026-11-20 09:35:00
-9,Hana Kobayashi,hana.kobayashi@campus.test,Ker Lann Campus,48.0525,-1.7400,Vegetarian who loves photography,ja;en,photography;cooking,0,0,1,0,0,0,0,,2026-11-20 09:40:00
-10,Marco Bianchi,marco.bianchi@campus.test,Ker Lann Campus,48.0500,-1.7380,Egg allergy music lover,it;en,music;hiking,0,0,0,0,0,0,1,eggs,2026-11-20 09:45:00
+id,name,email,campus,university,age,photo_url,location_name,lat,lng,bio,languages,interests,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,allergies,created_at
+1,Luca Moretti,luca.moretti@campus.test,Ker Lann Campus,ENSAI,21,,Rennes centre,48.1173,-1.6778,Second-year ENSAI student from Milan who loves cooking big pots of pasta and sharing them with friends. Always up for a hike or a concert and slowly learning French.,it;en;fr,cooking;hiking;music;photography;board games;yoga;football;reading,0,0,0,1,0,0,0,nuts,2026-11-20 09:00:00
+2,Amara Diallo,amara.diallo@campus.test,Ker Lann Campus,ENSAI,19,,Rennes centre,48.1155,-1.6825,First-year vegan student new to the city and still finding her favourite spots.,en;fr,yoga;reading;cooking,0,1,1,0,0,0,0,,2026-11-20 09:05:00
+3,Mei Chen,mei.chen@campus.test,Ker Lann Campus,ENSAI,22,,Villejean,48.1295,-1.6895,CS-minded student who is always hungry after lectures and loves a good board game night.,en;zh,gaming;photography;board games,0,0,0,0,0,0,0,nuts,2026-11-20 09:10:00
+4,Yusuf Demir,yusuf.demir@campus.test,Ker Lann Campus,ENSAI,23,,Rennes centre,48.1210,-1.6705,Halal only and never misses a football match.,en;tr,football;cooking,0,0,0,0,1,0,0,,2026-11-20 09:15:00
+5,Sofia Rossi,sofia.rossi@campus.test,Ker Lann Campus,ENSAI,20,,Rennes centre,48.1090,-1.6810,Gluten intolerant exchange student who paints in her free time.,it;en,art;hiking,1,0,0,0,0,0,0,,2026-11-20 09:20:00
+6,Noah Fischer,noah.fischer@campus.test,Ker Lann Campus,ENSAI,24,,Rennes centre,48.1195,-1.6650,Local student who loves hosting dinners for the whole floor.,de;en,music;cooking;board games,0,0,0,0,0,0,0,,2026-11-20 09:25:00
+7,Elena Petrova,elena.petrova@campus.test,Ker Lann Campus,ENSAI,21,,Villejean,48.1320,-1.6930,Lactose intolerant plant enthusiast with a windowsill full of herbs.,ru;en,gardening;reading,0,0,1,1,0,0,0,,2026-11-20 09:30:00
+8,Tom Becker,tom.becker@campus.test,Ker Lann Campus,ENSAI,22,,Campus Ker Lann (Bruz),48.0496,-1.7355,Nut allergy basketball player who commutes in from campus every day.,de;en,basketball;gaming,0,0,0,0,0,1,0,nuts,2026-11-20 09:35:00
+9,Hana Kobayashi,hana.kobayashi@campus.test,Ker Lann Campus,ENSAI,20,,Rennes centre,48.1230,-1.6740,Vegetarian who is never without a camera.,ja;en,photography;cooking,0,0,1,0,0,0,0,,2026-11-20 09:40:00
+10,Marco Bianchi,marco.bianchi@campus.test,Ker Lann Campus,ENSAI,23,,Campus Ker Lann (Bruz),48.0530,-1.7300,Egg allergy music lover who commutes from campus too.,it;en,music;hiking,0,0,0,0,0,0,1,eggs,2026-11-20 09:45:00

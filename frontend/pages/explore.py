@@ -29,7 +29,7 @@ with st.sidebar:
     sort_label = "Most urgent" if kind == "food" else "Soonest"
     sort_by = st.selectbox("Sort by", ["Best match", sort_label, "Closest"])
 
-posts = queries.get_feed(kind=kind, status="open")
+posts = queries.get_feed(kind=kind, status="open", exclude_user_id=user["id"])
 
 rows = []
 for post in posts:

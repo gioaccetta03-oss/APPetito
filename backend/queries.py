@@ -72,12 +72,19 @@ def get_post_detail(post_id):
     return detail
 
 
-def get_feed(kind=None, status="open"):
-    """Enriched posts, optionally filtered by kind ("food"/"meal") and status."""
+def get_feed(kind=None, status="open", exclude_user_id=None):
+    """Enriched posts, optionally filtered by kind ("food"/"meal") and status.
+
+    `exclude_user_id` hides that user's own posts -- use it everywhere a feed
+    is shown to a seeker (Feed, Map, search): a student should never be asked
+    to request their own offer. Their own posts still show on their profile.
+    """
     where = {"status": status} if status else {}
     posts = db.get(POSTS, where)
     if kind:
         posts = [post for post in posts if post["kind"] == kind]
+    if exclude_user_id is not None:
+        posts = [post for post in posts if str(post["user_id"]) != str(exclude_user_id)]
     return [get_post_detail(post["id"]) for post in posts]
 
 
