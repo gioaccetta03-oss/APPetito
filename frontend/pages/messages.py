@@ -4,6 +4,7 @@ import streamlit as st
 
 from backend import queries
 from frontend import session
+from frontend.components.user_link import render_user_link
 
 session.require_login()
 user = session.get_current_user()
@@ -32,7 +33,6 @@ for conversation in conversations:
     is_owner = str(user["id"]) == str(conversation["owner_id"])
     other_user_id = conversation["owner_id"] if not is_owner else conversation["seeker_id"]
     other_user = queries.get_user(other_user_id)
-    other_rating = queries.get_user_rating(other_user_id)
     unread = queries.get_unread_count(conversation["id"], user["id"])
 
     messages = queries.get_messages(conversation["id"])
@@ -43,10 +43,9 @@ for conversation in conversations:
     with st.container(border=True):
         col_info, col_action = st.columns([5, 2])
         with col_info:
-            name = other_user["name"] if other_user else "Unknown"
-            rating_text = f" ⭐ {other_rating}" if other_rating else " (new user)"
-            unread_text = f" \U0001f535 {unread} new" if unread else ""
-            st.markdown(f"**{name}**{rating_text}{unread_text}")
+            render_user_link(other_user, context=f"conv_{conversation['id']}")
+            if unread:
+                st.caption(f"\U0001f535 {unread} new")
             st.caption(post["title"])
             st.caption(last_message)
         with col_action:

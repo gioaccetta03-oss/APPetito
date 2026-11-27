@@ -12,6 +12,7 @@ from backend import demo_bot, queries, scoring, services
 from frontend import session, style
 from frontend.components.diet_badges import render_diet_badges
 from frontend.components.score_breakdown import render_score_breakdown
+from frontend.components.user_link import render_user_link
 
 session.require_login()
 user = session.get_current_user()
@@ -28,8 +29,7 @@ if post is None:
     st.stop()
 
 st.title(f"{style.KIND_EMOJI[post['kind']]} {post['title']}")
-rating_text = f" · ⭐ {post['owner_rating']}" if post.get("owner_rating") else ""
-st.caption(f"by {post['owner']['name']}{rating_text}")
+render_user_link(post["owner"], context="post_detail_owner")
 st.write(post["description"])
 
 render_diet_badges(post["ingredients"])

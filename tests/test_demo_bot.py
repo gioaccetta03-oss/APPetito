@@ -18,7 +18,7 @@ def _request_post_3_as_demo_user():
     at.session_state["mode"] = "active"
     at.session_state["selected_post_id"] = "3"
     at.switch_page("frontend/pages/post_detail.py").run()
-    at.button[0].click().run()  # the "Request" button
+    [button for button in at.button if "Request" in button.label][0].click().run()
     return at
 
 

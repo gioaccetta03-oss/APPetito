@@ -3,18 +3,18 @@ import streamlit as st
 
 from frontend import style
 from frontend.components.diet_badges import render_diet_badges
+from frontend.components.user_link import render_user_link
 
 
 def render_post_card(post, distance_km=None, score=None):
     """One compact card in the Feed list. Returns True if its "View" button was clicked."""
-    owner = post.get("owner") or {}
+    owner = post.get("owner")
     with st.container(border=True):
         left, right = st.columns([5, 2])
         with left:
             emoji = style.KIND_EMOJI.get(post["kind"], "")
             st.markdown(f"**{emoji} {post['title']}**")
-            rating_text = f" · ⭐ {post['owner_rating']}" if post.get("owner_rating") else ""
-            st.caption(f"by {owner.get('name', 'Unknown')}{rating_text}")
+            render_user_link(owner, context=f"card_{post['id']}")
 
             if post["kind"] == "food" and post.get("food"):
                 price = float(post["food"]["price_eur"])

@@ -101,6 +101,32 @@ def test_post_detail_page_without_a_selected_post_stops_cleanly():
     assert not at.exception
 
 
+def test_public_profile_page_runs():
+    at = _logged_in_app()
+    at.session_state["viewed_user_id"] = "3"  # Mei Chen, an NPC
+    at.switch_page("frontend/pages/public_profile.py").run()
+    assert not at.exception
+    assert any("Mei Chen" in title.value for title in at.title)
+
+
+def test_public_profile_page_without_a_selected_user_stops_cleanly():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/public_profile.py").run()
+    assert not at.exception
+
+
+def test_clicking_owner_name_on_feed_card_opens_their_public_profile():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/feed.py").run()
+    assert not at.exception
+    name_buttons = [button for button in at.button if button.key and button.key.startswith("user_link_card_")]
+    assert name_buttons  # at least one post card rendered with a clickable owner name
+
+    name_buttons[0].click().run()
+    assert not at.exception
+    assert at.session_state.get("viewed_user_id")
+
+
 def test_bottom_nav_shows_only_messages_and_profile_before_seek_or_offer():
     at = _app()
     at.run()

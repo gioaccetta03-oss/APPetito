@@ -10,6 +10,7 @@ import streamlit as st
 
 from backend import demo_bot, queries, services
 from frontend import session, style
+from frontend.components.user_link import render_user_link
 
 session.require_login()
 user = session.get_current_user()
@@ -34,14 +35,14 @@ services.mark_conversation_read(conversation_id, user["id"])
 is_owner = str(user["id"]) == str(conversation["owner_id"])
 other_user_id = conversation["owner_id"] if not is_owner else conversation["seeker_id"]
 other_user = queries.get_user(other_user_id)
-other_rating = queries.get_user_rating(other_user_id)
 
 match = queries.get_match(conversation["match_id"])
 post = queries.get_post_detail(match["post_id"])
 
 st.page_link("frontend/pages/messages.py", label="💬 Back to Messages")
 st.title(f"{style.KIND_EMOJI[post['kind']]} {post['title']}")
-st.caption(f"with {other_user['name']}" + (f" · ⭐ {other_rating}" if other_rating else " · New user"))
+st.caption("with")
+render_user_link(other_user, context="chat_header")
 
 
 @st.fragment(run_every="3s")

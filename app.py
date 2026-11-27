@@ -20,9 +20,10 @@ profile = st.Page("frontend/pages/profile.py", title="Profile", icon="👤")
 post_detail = st.Page("frontend/pages/post_detail.py", title="Post", icon="📄")
 offer = st.Page("frontend/pages/offer.py", title="Offer", icon="🎁")
 conversation = st.Page("frontend/pages/conversation.py", title="Chat", icon="💬")
+public_profile = st.Page("frontend/pages/public_profile.py", title="Student", icon="👤")
 
 st.navigation(
-    [home, welcome, feed, map_page, messages, profile, post_detail, offer, conversation],
+    [home, welcome, feed, map_page, messages, profile, post_detail, offer, conversation, public_profile],
     position="hidden",
 ).run()
 

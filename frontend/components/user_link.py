@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+"""One reusable way to show a user's name (+ rating) that opens their public
+profile -- used everywhere a name appears: Feed cards, Map, post detail,
+chat, Messages, reviews.
+"""
+import streamlit as st
+
+from backend import queries
+
+
+def render_user_link(user, context, show_rating=True):
+    """`context` just has to be unique per place this is called from on a
+    page (e.g. "card_12", "chat_header"), so button keys never collide."""
+    if user is None:
+        st.write("Unknown user")
+        return
+
+    label = user["name"]
+    if show_rating:
+        rating = queries.get_user_rating(user["id"])
+        label += f" ⭐ {rating}" if rating else " (new user)"
+
+    if st.button(label, key=f"user_link_{context}_{user['id']}"):
+        st.session_state["viewed_user_id"] = user["id"]
+        st.switch_page("frontend/pages/public_profile.py")
