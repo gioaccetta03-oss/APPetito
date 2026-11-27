@@ -8,8 +8,8 @@ from datetime import datetime, timedelta
 
 from backend import db, queries
 from backend.models import (
-    POSTS, MEALS, MATCHES, REVIEWS, VIEWS,
-    STATUS_MATCHED,
+    POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
+    STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
 )
 
@@ -29,6 +29,8 @@ def reserve_food(post_id, user_id, now=None):
     post = queries.get_post(post_id)
     if post is None or post["status"] != "open":
         raise ServiceError("This item is no longer available.")
+    if str(post["user_id"]) == str(user_id):
+        raise ServiceError("You can't reserve your own post.")
     match = db.insert(MATCHES, {
         "post_id": post_id,
         "requester_id": user_id,
@@ -45,6 +47,8 @@ def request_seat(post_id, user_id, now=None):
     post = queries.get_post(post_id)
     if post is None or post["status"] != "open":
         raise ServiceError("This meal is no longer open for requests.")
+    if str(post["user_id"]) == str(user_id):
+        raise ServiceError("You can't request a seat at your own meal.")
     return db.insert(MATCHES, {
         "post_id": post_id,
         "requester_id": user_id,
@@ -111,6 +115,45 @@ def leave_review(match_id, reviewer_id, reviewee_id, rating, comment, now=None):
         "comment": comment,
         "created_at": _now_str(now),
     })
+
+
+def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_eur,
+                      expiry_at, ingredient_ids, now=None):
+    """Offer a food item. `sealed/packaged` is required for food safety --
+    the page must have the checkbox ticked before calling this."""
+    if not title.strip():
+        raise ServiceError("Please give your post a title.")
+    post = db.insert(POSTS, {
+        "user_id": user_id, "kind": KIND_FOOD, "title": title.strip(), "description": description.strip(),
+        "status": STATUS_OPEN, "sealed_packaged": "1", "lat": lat, "lng": lng,
+        "created_at": _now_str(now),
+    })
+    db.insert(FOOD, {
+        "post_id": post["id"], "quantity_kg": quantity_kg, "price_eur": price_eur,
+        "expiry_at": expiry_at.strftime(TS_FORMAT),
+    })
+    for ingredient_id in ingredient_ids:
+        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": 0})
+    return post
+
+
+def create_meal_post(user_id, lat, lng, title, description, event_at, seats_total,
+                      price_eur, ingredient_ids, now=None):
+    """Offer a dinner invitation."""
+    if not title.strip():
+        raise ServiceError("Please give your post a title.")
+    post = db.insert(POSTS, {
+        "user_id": user_id, "kind": KIND_MEAL, "title": title.strip(), "description": description.strip(),
+        "status": STATUS_OPEN, "sealed_packaged": "", "lat": lat, "lng": lng,
+        "created_at": _now_str(now),
+    })
+    db.insert(MEALS, {
+        "post_id": post["id"], "event_at": event_at.strftime(TS_FORMAT),
+        "seats_total": seats_total, "seats_left": seats_total, "price_eur": price_eur,
+    })
+    for ingredient_id in ingredient_ids:
+        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": 0})
+    return post
 
 
 def log_view(user_id, post_id, now=None):

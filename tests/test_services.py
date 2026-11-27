@@ -19,6 +19,16 @@ def test_reserve_food_rejects_unavailable_post():
         services.reserve_food("2", user_id="5")  # already "closed"
 
 
+def test_reserve_food_rejects_own_post():
+    with pytest.raises(services.ServiceError):
+        services.reserve_food("3", user_id="3")  # post 3 belongs to user 3
+
+
+def test_request_seat_rejects_own_meal():
+    with pytest.raises(services.ServiceError):
+        services.request_seat("15", user_id="9")  # post 15 belongs to user 9
+
+
 def test_request_seat_then_accept_decrements_seats():
     post_id = "15"  # "Vegetarian potluck", seats_total 6, seats_left 6, event 2026-11-28 19:30
     match = services.request_seat(post_id, user_id="1", now=datetime(2026, 11, 27, 10, 0, 0))

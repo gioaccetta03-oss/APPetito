@@ -87,6 +87,12 @@ def get_user_reviews(user_id):
     return db.get(REVIEWS, {"reviewee_id": user_id})
 
 
+def get_review_for_match(match_id, reviewer_id):
+    """The review `reviewer_id` already left for this match, if any."""
+    rows = db.get(REVIEWS, {"match_id": match_id, "reviewer_id": reviewer_id})
+    return rows[0] if rows else None
+
+
 def get_match(match_id):
     rows = db.get(MATCHES, {"id": match_id})
     return rows[0] if rows else None

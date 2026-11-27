@@ -40,12 +40,16 @@ render_score_breakdown(score, components)
 
 st.divider()
 
+is_own_post = str(post["user_id"]) == str(user["id"])
+if is_own_post:
+    st.info("This is your own post.")
+
 if post["kind"] == "food":
     food = post["food"]
     price = float(food["price_eur"])
     price_text = "Free" if price == 0 else f"{price:.2f} EUR"
     st.subheader(f"{price_text} · {food['quantity_kg']} kg · expires {post['expiry_at'].strftime('%a %d %b, %H:%M')}")
-    can_reserve = post["status"] == "open"
+    can_reserve = post["status"] == "open" and not is_own_post
     if st.button("✅ Reserve this item", disabled=not can_reserve, type="primary"):
         try:
             services.reserve_food(post_id, user["id"], now=now)
@@ -61,7 +65,7 @@ else:
         f"{price_text} · {post['event_at'].strftime('%a %d %b, %H:%M')} "
         f"· {meal['seats_left']} seats left"
     )
-    can_request = post["status"] == "open" and int(meal["seats_left"]) > 0
+    can_request = post["status"] == "open" and int(meal["seats_left"]) > 0 and not is_own_post
     if st.button("🙋 Request a seat", disabled=not can_request, type="primary"):
         try:
             services.request_seat(post_id, user["id"], now=now)
