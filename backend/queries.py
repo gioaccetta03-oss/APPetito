@@ -5,7 +5,7 @@ from datetime import datetime
 from backend import db, impact
 from backend.models import (
     USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
-    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
     KIND_FOOD, KIND_MEAL, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
 )
 
@@ -365,7 +365,59 @@ def get_user_stats(user_id):
 
 def get_user_photos(user_id):
     """Photos from the student's own posts and from the reviews they wrote."""
-    photos = [post["photo_url"] for post in db.get(POSTS, {"user_id": user_id}) if post.get("photo_url")]
+    photos = []
+    for post in db.get(POSTS, {"user_id": user_id}):
+        photos += get_post_photos(post)
     for review in db.get(REVIEWS, {"reviewer_id": user_id}):
         photos += review_photos(review)
     return list(dict.fromkeys(photos))
+
+
+# --- offers ------------------------------------------------------------------
+
+def get_post_photos(post):
+    """All of a post's photos in order; older posts only have `photo_url`."""
+    rows = sorted(db.get(POST_PHOTOS, {"post_id": post["id"]}), key=lambda r: int(r.get("position") or 0))
+    urls = [row["url"] for row in rows]
+    if not urls and post.get("photo_url"):
+        urls = [post["photo_url"]]
+    return urls
+
+
+def offer_status(post_detail, matches, now):
+    """"done" / "reserved" / "scheduled" (pick-up on a later day) / "open" / "closed"."""
+    statuses = {m["status"] for m in matches}
+    if MATCH_DONE in statuses and post_detail["status"] != "open":
+        return "done"
+    if MATCH_ACCEPTED in statuses:
+        return "reserved"
+    if post_detail["status"] != "open":
+        return "closed"
+    start = post_detail.get("pickup_start")
+    if start and parse_ts(start).date() > now.date():
+        return "scheduled"
+    return "open"
+
+
+def get_offer_board(user_id, now):
+    """The user's current offers for Offer home, soonest first: everything still
+    to come, plus anything with a request still waiting for an answer."""
+    board = []
+    for post in get_user_posts(user_id):
+        matches = get_matches_for_post(post["id"])
+        pending = [m for m in matches if m["status"] == MATCH_REQUESTED]
+        interested = [m for m in matches if m["status"] in (MATCH_REQUESTED, MATCH_ACCEPTED, MATCH_DONE)]
+        if post["kind"] == KIND_MEAL:
+            when = post["event_at"]
+        else:
+            when = parse_ts(post.get("pickup_start") or post["expiry_at"])
+        ends = post["event_at"] if post["kind"] == KIND_MEAL else parse_ts(post.get("pickup_end") or post["expiry_at"])
+        upcoming = ends.date() >= now.date() and post["status"] != "closed"
+        if not upcoming and not pending:
+            continue
+        board.append({
+            "post": post, "when": when, "pending": pending, "interested": len(interested),
+            "status": offer_status(post, matches, now),
+            "tonight": post["kind"] == KIND_MEAL and when.date() == now.date(),
+        })
+    return sorted(board, key=lambda item: (not item["tonight"], item["when"]))

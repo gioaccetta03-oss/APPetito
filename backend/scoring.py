@@ -65,6 +65,16 @@ def dish_diets(ingredients):
     }
 
 
+# allergen name -> the ingredient column that is 0 when the ingredient contains it
+ALLERGEN_COLUMNS = {"gluten": "gluten_free", "lactose": "lactose_free", "nuts": "nut_free", "eggs": "egg_free"}
+
+
+def dish_allergens(ingredients):
+    """Which common allergens a dish contains, from the same flags as the diets."""
+    return [name for name, column in ALLERGEN_COLUMNS.items()
+            if any(not _is_safe(ingredient, column) for ingredient in ingredients)]
+
+
 def user_needed_diets(user):
     """Diet columns this user needs (their flag == 1)."""
     return [column for column in DIET_COLUMNS if str(user.get(column, "0")) == "1"]
@@ -83,7 +93,13 @@ ALLERGY_TO_DIET_COLUMN = {
 
 
 def is_compatible_with_user(ingredients, user):
-    """True if a dish is safe for every diet the user needs and every allergy they have."""
+    """True if a dish is safe for every diet the user needs and every allergy they have.
+
+    A post with no ingredients listed has no diet information, so it is never
+    treated as safe for somebody who needs a diet or has an allergy.
+    """
+    if not ingredients and (user_needed_diets(user) or user_allergies(user)):
+        return False
     diets = dish_diets(ingredients)
     for column in user_needed_diets(user):
         if not diets.get(column, True):

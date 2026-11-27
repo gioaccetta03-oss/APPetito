@@ -15,11 +15,12 @@ CONVERSATIONS = "conversations"
 MESSAGES = "messages"
 REVIEW_LIKES = "review_likes"
 FOLLOWS = "follows"
+POST_PHOTOS = "post_photos"
 
 ALL_TABLES = [
     USERS, INGREDIENTS, POSTS, FOOD, MEALS,
     POST_INGREDIENT, MATCHES, REVIEWS, VIEWS, CONVERSATIONS, MESSAGES,
-    REVIEW_LIKES, FOLLOWS,
+    REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
 ]
 
 # tables that use a simple auto-incrementing "id" column (others use a

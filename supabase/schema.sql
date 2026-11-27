@@ -64,6 +64,8 @@ create table if not exists posts (
   lat double precision not null,
   lng double precision not null,
   address_private text,            -- shown only after a request is accepted
+  bag_description text,            -- food: "what's in the bag"
+  best_before_note text,
   meal_type text check (meal_type in ('lunch', 'dinner')), -- meals; null = from event time
   pickup_start timestamp,          -- food pick-up window
   pickup_end timestamp,
@@ -152,4 +154,11 @@ create table if not exists follows (
   follower_id bigint not null references users(id),
   followed_id bigint not null references users(id),
   primary key (follower_id, followed_id)
+);
+
+create table if not exists post_photos (
+  post_id bigint not null references posts(id) on delete cascade,
+  url text not null,
+  position smallint not null default 0,
+  primary key (post_id, position)
 );

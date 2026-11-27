@@ -1,6 +1,8 @@
+# Mirrors the tokens in frontend/theme.py, for the parts of native widgets that
+# CSS can't reliably reach (focus rings, sliders, toggles, selected chips).
 [theme]
-primaryColor = "#FF6B4A"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#FFF3EE"
-textColor = "#2B2118"
+primaryColor = "#D9473D"
+backgroundColor = "#FFF6EC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#2B201C"
 font = "sans serif"

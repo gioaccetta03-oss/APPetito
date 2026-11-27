@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-6 done, next is step 7
+# HANDOFF — design/mockup redesign, steps 1-7 done, next is step 8
 
 A new session should read this file fully before touching anything else.
 
@@ -19,8 +19,8 @@ Approved implementation order (from the user):
 4. ✅ map with custom clickable pins + bottom card
 5. ✅ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
 6. ✅ profile (stats, follow, message, photos/reviews tabs) + Settings restyle
-7. ⬜ **(next)** Offer home + Host a meal + Give away food forms
-8. ⬜ post detail restyle
+7. ✅ Offer home + Host a meal + Give away food forms
+8. ⬜ **(next)** post detail restyle
 9. ⬜ seed data aligned to the mockups (Giulia/Marco/Sara/Anna/Luca/Tom)
 10. ⬜ tests + Playwright screenshots + doc updates
 
@@ -184,7 +184,26 @@ PHONE_WIDTH = "440px"
 - Theme now stops Streamlit from squeezing custom HTML blocks (global rule).
 - Tests: 183 passing (`tests/test_profile.py` new).
 
+## What step 7 delivered
+
+- `pages/offer.py` (home), `pages/host_meal.py`, `pages/give_food.py`
+  (both registered in app.py), `components/offer_form.py`.
+- `post_photos`, `posts.bag_description/best_before_note` and the pick-up /
+  address fields saved by `create_*_post`; `get_offer_board`, `offer_status`,
+  `scoring.dish_allergens`; ingredients 27-29 (Parmesan, Chili, Apple, CO2
+  values are **unsourced estimates**, labelled as such).
+- Safety change: a post with no ingredients is no longer "compatible" for
+  somebody with a diet need or allergy.
+- `.streamlit/config.toml` theme now mirrors the design tokens.
+- Differences: ingredient chips sit inside the search box (one multiselect);
+  photos use the styled native uploader; Day is a dropdown; food requests also
+  get an Accept row on Offer home; quantity and price are under "More options".
+- Tests: 200 passing (`tests/test_offer.py` new).
+
 ## Gotchas (apply to later screens)
+
+- `[class*="st-key-x_"]` also matches widget keys containing `x_` (a card
+  styled as `offer_` also styled the button `offer_open_1`). Use unique prefixes.
 
 1. A button's label is in `button p`: style `font-size`/`color` there too.
 2. Each keyed container sits in an unnamed `stLayoutWrapper`; for flex sizing
@@ -210,15 +229,19 @@ PHONE_WIDTH = "440px"
 
 ## Next actions
 
-1. `pytest -q` (expect 183 passed), then start the app.
-2. Step 7, per the brief's Offer home / Host a meal / Give away food sections
-   (`09`-`11`). Needs `post_photos` table, `bag_description`,
-   `best_before_note` (append to schema + migration_003; `address_private`,
-   `pickup_start/end`, `meal_type` columns already exist there), missing
-   ingredients (garlic, basil, olive oil, chili, parmesan...), live allergen
-   notice, seat stepper, Accept / decline on Offer home through `services`.
-3. Then 8 (post detail), 9 (seed data), 10 (tests, screenshots, README,
-   CLAUDE.md, final summary + 60-second demo script).
+1. `pytest -q` (expect 200 passed), then start the app.
+2. Step 8: post detail per the brief's "Post detail" section (large photo or
+   illustration header, owner row, info rows, diet tags, ingredients, "Why this
+   match?", approximate mini map using `geo.public_coordinates`, CTA through
+   `request_action`; back via `navigation_history.back_page("post_detail")`).
+   Use `queries.get_post_photos`. `tests/test_demo_bot.py` clicks the button
+   whose label contains "Request": update it if the label changes.
+3. Step 9 seed data (brief section 4: Giulia, Marco, Sara, Anna, Luca, Tom;
+   placeholder tiles in `scripts/generate_placeholder_images.py`; fill
+   `study_year_programme`, `host_tags`, `avatar_color`, `address_private`,
+   `pickup_*`, review photos). Many tests rely on current seed ids/names.
+4. Step 10: tests, Playwright screenshots, README, CLAUDE.md, final summary +
+   60-second demo script.
 
 ## Commands
 

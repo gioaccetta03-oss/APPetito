@@ -43,11 +43,11 @@ _ICON_PATHS = {
 }
 
 
-def icon(name, size=22, color="currentColor", stroke_width=2):
+def icon(name, size=22, color="currentColor", stroke_width=2, fill="none"):
     """An outline SVG icon as an HTML string. Use inside st.markdown(unsafe_allow_html=True)."""
     paths = _ICON_PATHS.get(name, "")
     return (
-        f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{color}" '
+        f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="{fill}" stroke="{color}" '
         f'stroke-width="{stroke_width}" stroke-linecap="round" stroke-linejoin="round" '
         f'style="vertical-align:middle">{paths}</svg>'
     )

@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from backend import db, queries
 from backend.models import (
     USERS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
-    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
 )
@@ -209,7 +209,9 @@ def mark_conversation_read(conversation_id, viewer_id, now=None):
 # --- creating posts ------------------------------------------------------------
 
 def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_eur,
-                      expiry_at, ingredient_weights, photo_url=None, now=None):
+                      expiry_at, ingredient_weights, photo_url=None, now=None,
+                      photo_urls=None, address_private="", pickup_start=None, pickup_end=None,
+                      bag_description="", best_before_note=""):
     """Offer a food item. `sealed/packaged` is required for food safety --
     the page must have the checkbox ticked before calling this.
 
@@ -219,7 +221,20 @@ def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_e
     """
     if not title.strip():
         raise ServiceError("Please give your post a title.")
+    if (pickup_start is None) != (pickup_end is None):
+        raise ServiceError("Please give both ends of the pick-up window.")
+    if pickup_end is not None:
+        if pickup_end <= pickup_start:
+            raise ServiceError("The pick-up window must end after it starts.")
+        if pickup_end <= (now or datetime.now()):
+            raise ServiceError("The pick-up window is already over.")
+    photo_urls = [url for url in (photo_urls or []) if url]
+    photo_url = photo_url or (photo_urls[0] if photo_urls else None)
     post = db.insert(POSTS, {
+        "address_private": address_private.strip(), "bag_description": bag_description.strip(),
+        "best_before_note": best_before_note.strip(),
+        "pickup_start": pickup_start.strftime(TS_FORMAT) if pickup_start else None,
+        "pickup_end": pickup_end.strftime(TS_FORMAT) if pickup_end else None,
         "user_id": user_id, "kind": KIND_FOOD, "title": title.strip(), "description": description.strip(),
         "status": STATUS_OPEN, "sealed_packaged": "1", "photo_url": photo_url, "lat": lat, "lng": lng,
         "created_at": _now_str(now),
@@ -230,15 +245,28 @@ def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_e
     })
     for ingredient_id, weight in ingredient_weights.items():
         db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": weight})
+    _add_photos(post["id"], photo_urls)
     return post
 
 
+def _add_photos(post_id, photo_urls):
+    for position, url in enumerate(photo_urls):
+        db.insert(POST_PHOTOS, {"post_id": post_id, "url": url, "position": position})
+
+
 def create_meal_post(user_id, lat, lng, title, description, event_at, seats_total,
-                      price_eur, ingredient_weights, photo_url=None, now=None):
+                      price_eur, ingredient_weights, photo_url=None, now=None,
+                      photo_urls=None, address_private=""):
     """Offer a dinner invitation. See create_food_post() for `ingredient_weights`."""
     if not title.strip():
         raise ServiceError("Please give your post a title.")
+    if int(seats_total) < 1:
+        raise ServiceError("Offer at least one seat.")
+    photo_urls = [url for url in (photo_urls or []) if url]
+    photo_url = photo_url or (photo_urls[0] if photo_urls else None)
     post = db.insert(POSTS, {
+        "address_private": address_private.strip(),
+        "meal_type": "lunch" if event_at.hour < 16 else "dinner",
         "user_id": user_id, "kind": KIND_MEAL, "title": title.strip(), "description": description.strip(),
         "status": STATUS_OPEN, "sealed_packaged": "", "photo_url": photo_url, "lat": lat, "lng": lng,
         "created_at": _now_str(now),
@@ -249,6 +277,7 @@ def create_meal_post(user_id, lat, lng, title, description, event_at, seats_tota
     })
     for ingredient_id, weight in ingredient_weights.items():
         db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": weight})
+    _add_photos(post["id"], photo_urls)
     return post
 
 

@@ -25,3 +25,6 @@ id,name,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,co2_pe
 24,Chickpeas,1,1,1,1,1,1,1,0.8,Poore & Nemecek (2018) via Our World in Data (legume, low-footprint plant protein)
 25,Basil,1,1,1,1,1,1,1,0.3,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
 26,Mozzarella,1,0,1,0,1,1,1,8.5,Poore & Nemecek (2018) via Our World in Data (softer/fresher cheese, likely lower than aged hard cheese) -- TODO verify exact figure
+27,Parmesan,1,0,0,0,1,1,1,21.0,estimate for the demo, not yet sourced -- TODO verify (taken equal to cheese)
+28,Chili,1,1,1,1,1,1,1,0.5,estimate for the demo, not yet sourced -- TODO verify
+29,Apple,1,1,1,1,1,1,1,0.4,estimate for the demo, not yet sourced -- TODO verify

@@ -22,13 +22,15 @@ messages = st.Page("frontend/pages/messages.py", title="Messages", icon="\U0001f
 profile = st.Page("frontend/pages/profile.py", title="Profile", icon="\U0001f464", url_path="profile")
 post_detail = st.Page("frontend/pages/post_detail.py", title="Post", icon="\U0001f4c4", url_path="post_detail")
 offer = st.Page("frontend/pages/offer.py", title="Offer", icon="\U0001f381", url_path="offer")
+host_meal = st.Page("frontend/pages/host_meal.py", title="Host a meal", url_path="host_meal")
+give_food = st.Page("frontend/pages/give_food.py", title="Give away food", url_path="give_food")
 conversation = st.Page("frontend/pages/conversation.py", title="Chat", icon="\U0001f4ac", url_path="conversation")
 public_profile = st.Page("frontend/pages/public_profile.py", title="Student", icon="\U0001f464",
                           url_path="public_profile")
 settings = st.Page("frontend/pages/settings.py", title="Settings", icon="⚙️", url_path="settings")
 
 current_page = st.navigation(
-    [home, welcome, feed, map_page, messages, profile, post_detail, offer,
+    [home, welcome, feed, map_page, messages, profile, post_detail, offer, host_meal, give_food,
      conversation, public_profile, settings],
     position="hidden",
 )

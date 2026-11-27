@@ -167,6 +167,8 @@ def test_bottom_nav_shows_all_four_once_active():
     ("profile", {}),
     ("public_profile", {"viewed_user_id": "3"}),
     ("offer", {}),
+    ("host_meal", {}),
+    ("give_food", {}),
     ("post_detail", {"selected_post_id": "2"}),
     ("settings", {}),
 ])
