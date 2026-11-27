@@ -20,7 +20,7 @@ def _request_post_3_as_demo_user():
     at.session_state["mode"] = "seek"
     at.session_state["selected_post_id"] = "3"
     at.switch_page("frontend/pages/post_detail.py").run()
-    [button for button in at.button if "Request" in button.label][0].click().run()
+    [button for button in at.button if button.key == "detail_cta_btn"][0].click().run()
     return at
 
 

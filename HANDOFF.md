@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-7 done, next is step 8
+# HANDOFF — design/mockup redesign, steps 1-8 done, next is step 9
 
 A new session should read this file fully before touching anything else.
 
@@ -20,8 +20,8 @@ Approved implementation order (from the user):
 5. ✅ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
 6. ✅ profile (stats, follow, message, photos/reviews tabs) + Settings restyle
 7. ✅ Offer home + Host a meal + Give away food forms
-8. ⬜ **(next)** post detail restyle
-9. ⬜ seed data aligned to the mockups (Giulia/Marco/Sara/Anna/Luca/Tom)
+8. ✅ post detail restyle
+9. ⬜ **(next)** seed data aligned to the mockups (Giulia/Marco/Sara/Anna/Luca/Tom)
 10. ⬜ tests + Playwright screenshots + doc updates
 
 ## This machine
@@ -200,6 +200,15 @@ PHONE_WIDTH = "440px"
   get an Accept row on Offer home; quantity and price are under "More options".
 - Tests: 200 passing (`tests/test_offer.py` new).
 
+## What step 8 delivered
+
+- `pages/post_detail.py`: hero photo/illustration, owner, facts, ingredients and
+  allergens, translated "Why this match?", approximate-area mini map (a 300 m
+  circle), CTA via `request_action`; back returns to where you came from.
+- Removed unused `components/user_link.py` and `diet_badges.py` (README and the
+  CLAUDE.md "clickable names" wording may still mention `user_link`).
+- Tests: 200 passing.
+
 ## Gotchas (apply to later screens)
 
 - `[class*="st-key-x_"]` also matches widget keys containing `x_` (a card
@@ -218,8 +227,7 @@ PHONE_WIDTH = "440px"
 ## Open items
 
 - Community impact block was removed from Welcome and not re-homed (ask user).
-- `style.APP_NAME`/`style.TAGLINE` may be dead code;
-  `components/user_link.py` is now only used by post detail.
+- `style.APP_NAME`/`style.TAGLINE` may be dead code.
 - Feed distances are measured to the owner's exact position (shown bucketed).
 - A few strings are still English only (Offer form, post detail, Settings
   details, profile's "post is live" message).
@@ -230,18 +238,35 @@ PHONE_WIDTH = "440px"
 ## Next actions
 
 1. `pytest -q` (expect 200 passed), then start the app.
-2. Step 8: post detail per the brief's "Post detail" section (large photo or
-   illustration header, owner row, info rows, diet tags, ingredients, "Why this
-   match?", approximate mini map using `geo.public_coordinates`, CTA through
-   `request_action`; back via `navigation_history.back_page("post_detail")`).
-   Use `queries.get_post_photos`. `tests/test_demo_bot.py` clicks the button
-   whose label contains "Request": update it if the label changes.
-3. Step 9 seed data (brief section 4: Giulia, Marco, Sara, Anna, Luca, Tom;
-   placeholder tiles in `scripts/generate_placeholder_images.py`; fill
-   `study_year_programme`, `host_tags`, `avatar_color`, `address_private`,
-   `pickup_*`, review photos). Many tests rely on current seed ids/names.
-4. Step 10: tests, Playwright screenshots, README, CLAUDE.md, final summary +
-   60-second demo script.
+2. **Step 9, seed data (brief section 4). Settle these first:**
+   - **Seed dates are fixed** (26-29 Nov), and Feed/Map do not hide posts whose
+     time has passed: by Saturday afternoon several are stale. Plan: in CSV
+     mode resolve relative values when loading ("tonight 20:00", "day-1 19:30",
+     "now-5m") and shift old absolute dates by (today - 2026-11-27); tests pin
+     the date with an env var set in a `conftest.py`; apply the same in
+     `scripts/seed_supabase.py`. Also hide past posts in `compute_rows`.
+   - **Deadline rule vs "Tonight, 8 pm" (ask the user):** a meal request must be
+     accepted at least 6 h before the event, so after 14:00 neither the demo
+     bot nor "accept Luca" works for a meal tonight at 20:00. Options: move the
+     seeded meals to tomorrow when loaded after ~13:30 (keeps the rule), or
+     relax the rule for last-minute requests (keeps "Tonight").
+   - Mockup contradictions: the feed shows "Save me a seat" on Marco's pasta
+     night while the chat shows Giulia already accepted (card will say "Open
+     the chat", so demo "request" needs another offer); "4.8 from 7 reviews" is
+     arithmetically impossible for Sara (34/7 = 4.9).
+   - Keep user ids: rename user 1 to Giulia (no diet needs, or Marco's meal gets
+     filtered out; check `test_filters`), add Marco, Sara, Anna, Luca, Tom as
+     ids 11-15. Marco: 14 hosted meals, 41 guests, 23 reviews (21x5, 2x4).
+     Placeholder tiles: `scripts/generate_placeholder_images.py`.
+3. **Step 10:** Playwright screenshots (`scripts/screenshot_pages.py`; check
+   colour-blind mode too), README (structure table, new dependency,
+   migration_003, placeholders, screenshots), CLAUDE.md (design tokens, colour
+   meaning), final summary: changes, remaining differences from mockups,
+   teammate tasks (run `migration_003_design.sql` in Supabase, replace
+   placeholder photos, push), 60-second demo script.
+4. **Not yet done anywhere:** `migration_003_design.sql` has never been run
+   against a real Supabase project; Supabase mode is untested after these
+   changes. Nothing has been pushed to GitHub.
 
 ## Commands
 

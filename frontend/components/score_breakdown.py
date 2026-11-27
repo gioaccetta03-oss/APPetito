@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
+from html import escape
+
 import streamlit as st
 
 from backend.scoring import WEIGHTS
-
-COMPONENT_LABEL = {
-    "distance": "Distance",
-    "interests": "Shared interests",
-    "language": "Shared language",
-    "rating": "Owner rating",
-    "timing": "Timing",
-}
+from frontend.i18n import t
 
 
 def render_score_breakdown(score, components):
@@ -17,9 +12,16 @@ def render_score_breakdown(score, components):
     its weight and exactly how many of the final points it contributed --
     e.g. "Distance (weight 25%): 21.4 pts" -- so any score can be explained
     live, point by point."""
-    st.markdown(f"**Why this match? {score:.0f}%**")
+    rows = ""
     for key, weight in WEIGHTS.items():
         value = min(max(components.get(key, 0.0), 0.0), 1.0)
-        points = weight * value * 100
-        st.caption(f"{COMPONENT_LABEL[key]} (weight {weight:.0%}): {points:.1f} pts")
-        st.progress(value)
+        text = t("score_line", label=t(f"score_{key}"), weight=f"{weight:.0%}",
+                 points=f"{weight * value * 100:.1f}")
+        rows += (
+            f'<div style="margin-top:0.55rem;font-size:0.82rem;">{escape(text)}</div>'
+            f'<div class="apt-scorebar"><div style="width:{value * 100:.0f}%"></div></div>'
+        )
+    st.markdown(
+        f'<div><div class="apt-detail-heading">{escape(t("why_match", score=f"{score:.0f}"))}</div>{rows}</div>',
+        unsafe_allow_html=True,
+    )
