@@ -16,7 +16,7 @@ now = datetime.now()
 
 post_id = st.session_state.get("selected_post_id")
 if not post_id:
-    st.info("Pick an item from Explore first.")
+    st.info("Pick an item from the Feed first.")
     st.stop()
 
 post = queries.get_post_detail(post_id)
@@ -89,6 +89,6 @@ if celebration and celebration["post_id"] == post_id:
     st.subheader("Impact of this item")
     render_impact_metrics(kg, co2, euros)
 
-    if st.button("Back to Explore"):
+    if st.button("Back to Feed"):
         del st.session_state["celebration"]
-        st.switch_page("frontend/pages/explore.py")
+        st.switch_page("frontend/pages/feed.py")

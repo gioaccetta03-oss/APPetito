@@ -6,7 +6,7 @@ from frontend.components.diet_badges import render_diet_badges
 
 
 def render_post_card(post, distance_km=None, score=None):
-    """One compact card in the Explore list. Returns True if its "View" button was clicked."""
+    """One compact card in the Feed list. Returns True if its "View" button was clicked."""
     owner = post.get("owner") or {}
     with st.container(border=True):
         left, right = st.columns([5, 2])

@@ -14,6 +14,11 @@ user = session.get_current_user()
 now = datetime.now()
 
 st.title(f"👤 {user['name']}")
+
+if st.session_state.pop("just_published", False):
+    st.success("Your post is live! 🎉")
+    st.balloons()
+
 rating = queries.get_user_rating(user["id"])
 st.caption(f"⭐ {rating}/5" if rating else "No reviews yet")
 if user.get("bio"):

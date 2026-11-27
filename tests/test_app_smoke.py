@@ -1,75 +1,103 @@
 # -*- coding: utf-8 -*-
-"""Smoke tests: every page must run without raising, in demo (CSV) mode."""
+"""Smoke tests: every page must run without raising, in demo (CSV) mode.
+
+These are rooted at app.py (the real multipage entry point) rather than at
+individual page files, because st.switch_page only resolves pages that were
+registered through st.navigation -- exactly what app.py does.
+"""
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-PAGES_DIR = Path(__file__).resolve().parent.parent / "frontend" / "pages"
+APP_PY = str(Path(__file__).resolve().parent.parent / "app.py")
 TIMEOUT = 15  # generous: the first pandas import in a test run can be slow
 
 
-def _page(name):
-    return AppTest.from_file(str(PAGES_DIR / name), default_timeout=TIMEOUT)
+def _app():
+    return AppTest.from_file(APP_PY, default_timeout=TIMEOUT)
 
 
-def _run_home():
-    at = _page("home.py")
+def test_login_page_runs():
+    at = _app()
     at.run()
     assert not at.exception
-    return at
 
 
-def _logged_in_home():
-    at = _run_home()
-    at.button[0].click().run()  # the "Log in" button
+def test_login_then_welcome_then_seek_reaches_feed():
+    at = _app()
+    at.run()
+    at.button[0].click().run()  # "Log in" -> Welcome
+    assert not at.exception
     assert at.session_state["user_id"] == "1"
+
+    [button for button in at.button if button.label == "Seek"][0].click().run()
+    assert not at.exception
+    assert at.session_state["mode"] == "active"
+
+
+def test_login_then_welcome_then_offer_reaches_offer_form():
+    at = _app()
+    at.run()
+    at.button[0].click().run()  # "Log in" -> Welcome
+    [button for button in at.button if button.label == "Offer"][0].click().run()
+    assert not at.exception
+
+
+def _logged_in_app():
+    at = _app()
+    at.run()
+    at.session_state["user_id"] = "1"
+    at.session_state["mode"] = "active"
     return at
 
 
-def test_home_page_runs():
-    _run_home()
+def test_feed_page_runs():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/feed.py").run()
+    assert not at.exception
 
 
-def test_home_page_logs_in_as_the_demo_account():
-    _logged_in_home()
+def test_map_page_runs():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/map.py").run()
+    assert not at.exception
 
 
-def test_explore_page_runs_after_login():
-    at = _logged_in_home()
-    explore = _page("explore.py")
-    explore.session_state["user_id"] = at.session_state["user_id"]
-    explore.run()
-    assert not explore.exception
+def test_messages_placeholder_runs():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/messages.py").run()
+    assert not at.exception
 
 
-def test_offer_page_runs_after_login():
-    at = _logged_in_home()
-    offer = _page("offer.py")
-    offer.session_state["user_id"] = at.session_state["user_id"]
-    offer.run()
-    assert not offer.exception
-
-
-def test_profile_page_runs_after_login():
-    at = _logged_in_home()
-    profile = _page("profile.py")
-    profile.session_state["user_id"] = at.session_state["user_id"]
-    profile.run()
-    assert not profile.exception
+def test_profile_page_runs():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/profile.py").run()
+    assert not at.exception
 
 
 def test_post_detail_page_runs_with_a_selected_post():
-    at = _logged_in_home()
-    detail = _page("post_detail.py")
-    detail.session_state["user_id"] = at.session_state["user_id"]
-    detail.session_state["selected_post_id"] = "1"
-    detail.run()
-    assert not detail.exception
+    at = _logged_in_app()
+    at.session_state["selected_post_id"] = "2"  # owned by another user
+    at.switch_page("frontend/pages/post_detail.py").run()
+    assert not at.exception
 
 
 def test_post_detail_page_without_a_selected_post_stops_cleanly():
-    at = _logged_in_home()
-    detail = _page("post_detail.py")
-    detail.session_state["user_id"] = at.session_state["user_id"]
-    detail.run()
-    assert not detail.exception
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/post_detail.py").run()
+    assert not at.exception
+
+
+def test_bottom_nav_shows_only_messages_and_profile_before_seek_or_offer():
+    at = _app()
+    at.run()
+    at.button[0].click().run()  # "Log in" -> Welcome, mode not chosen yet
+    labels = {link.label for link in at.get("page_link")}
+    assert labels == {"💬 Messages", "👤 Profile"}
+
+
+def test_bottom_nav_shows_all_four_once_active():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/profile.py").run()  # no extra page_link of its own
+    labels = {link.label for link in at.get("page_link")}
+    assert labels == {"📋 Feed", "🗺️ Map", "💬 Messages", "👤 Profile"}

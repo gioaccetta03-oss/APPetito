@@ -64,7 +64,7 @@ if submitted:
                 event_at, seats_total, price_eur,
                 [row["id"] for row in chosen_ingredients],
             )
-        st.success("Your post is live!")
-        st.balloons()
+        st.session_state["just_published"] = True
+        st.switch_page("frontend/pages/profile.py")
     except services.ServiceError as error:
         st.error(str(error))
