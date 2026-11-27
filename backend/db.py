@@ -9,11 +9,13 @@ data actually lives in Supabase or in the demo CSV files.
   This fallback must always keep working, even with no internet connection.
 """
 import csv
+from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
 
 from backend.models import ID_TABLES
+from backend.seed_dates import resolve_row
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -37,12 +39,17 @@ def _get_client():
 
 @st.cache_resource
 def _load_demo_store():
-    """Load every data/*.csv into memory once per app process (demo mode)."""
+    """Load every data/*.csv into memory once per app process (demo mode).
+
+    Relative dates ("now-5m", "day+1 20:00"...) are resolved here, so they are
+    fixed until the app restarts or "Reset demo data" is used.
+    """
     store = {}
+    now = datetime.now()
     for csv_path in sorted(DATA_DIR.glob("*.csv")):
         table = csv_path.stem
         with open(csv_path, newline="", encoding="utf-8") as f:
-            store[table] = [dict(row) for row in csv.DictReader(f)]
+            store[table] = [resolve_row(row, now) for row in csv.DictReader(f)]
     return store
 
 

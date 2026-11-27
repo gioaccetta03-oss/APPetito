@@ -10,6 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from backend import db  # noqa: E402
 
+# Tests run on a frozen data set, so editing the demo story never breaks them.
+# tests/test_seed.py is the one that checks the real demo data.
+db.DATA_DIR = Path(__file__).resolve().parent / "fixtures" / "data"
+
 
 @pytest.fixture(autouse=True)
 def fresh_demo_store(monkeypatch):

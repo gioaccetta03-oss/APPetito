@@ -14,11 +14,16 @@ supabase/after_seed.sql right after this script finishes.
 import csv
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from supabase import create_client
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+sys.path.insert(0, str(ROOT))
+
+from backend.seed_dates import resolve_row  # noqa: E402
 
 # A table that references another one (via a foreign key) must be seeded
 # after the table it points to -- this order respects that.
@@ -32,7 +37,8 @@ TABLE_ORDER = [
 def load_csv_rows(table):
     path = DATA_DIR / f"{table}.csv"
     with open(path, newline="", encoding="utf-8") as f:
-        rows = [dict(row) for row in csv.DictReader(f)]
+        now = datetime.now()
+        rows = [resolve_row(row, now) for row in csv.DictReader(f)]
     # Drop empty optional fields so Postgres falls back to the column's own
     # default instead of inserting an empty string into a number/timestamp.
     for row in rows:
@@ -54,7 +60,12 @@ def main():
         if not rows:
             print(f"{table}: nothing to seed")
             continue
-        client.table(table).insert(rows).execute()
+        # a bulk insert needs the same keys in every row: group rows by shape
+        shapes = {}
+        for row in rows:
+            shapes.setdefault(tuple(sorted(row)), []).append(row)
+        for group in shapes.values():
+            client.table(table).insert(group).execute()
         print(f"{table}: inserted {len(rows)} rows")
 
     print("Done. Now run supabase/after_seed.sql in the Supabase SQL editor.")

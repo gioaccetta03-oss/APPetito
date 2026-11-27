@@ -4,12 +4,12 @@ id,name,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,co2_pe
 3,Milk,1,0,1,0,1,1,1,3.2,Poore & Nemecek (2018) via Our World in Data
 4,Eggs,1,0,1,1,1,1,0,4.5,Poore & Nemecek (2018) via Our World in Data
 5,Chicken,1,0,0,1,1,1,1,6.9,Poore & Nemecek (2018) via Our World in Data
-6,Beef,1,0,0,1,1,1,1,27.0,Poore & Nemecek (2018) via Our World in Data (cited beef figures vary widely, roughly 21-60+ depending on production system; this is a mid-range estimate) -- TODO verify exact figure
+6,Beef,1,0,0,1,1,1,1,27.0,"Poore & Nemecek (2018) via Our World in Data (cited beef figures vary widely, roughly 21-60+ depending on production system; this is a mid-range estimate) -- TODO verify exact figure"
 7,Pork,1,0,0,1,0,1,1,12.1,Poore & Nemecek (2018) via Our World in Data -- TODO verify exact figure
 8,Tofu,1,1,1,1,1,1,1,2.0,Poore & Nemecek (2018) via Our World in Data
 9,Tomato,1,1,1,1,1,1,1,1.4,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
 10,Lettuce,1,1,1,1,1,1,1,0.5,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
-11,Cheese,1,0,1,0,1,1,1,21.0,Poore & Nemecek (2018) via Our World in Data (a concentrated form of milk, much higher per kg than milk itself)
+11,Cheese,1,0,1,0,1,1,1,21.0,"Poore & Nemecek (2018) via Our World in Data (a concentrated form of milk, much higher per kg than milk itself)"
 12,Butter,1,0,1,0,1,1,1,9.0,Poore & Nemecek (2018) via Our World in Data -- TODO verify exact figure
 13,Bread,0,1,1,1,1,1,1,1.6,Poore & Nemecek (2018) via Our World in Data (low-footprint plant staple)
 14,Peanuts,1,1,1,1,1,0,1,2.5,Poore & Nemecek (2018) via Our World in Data -- TODO verify exact figure
@@ -19,12 +19,12 @@ id,name,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,co2_pe
 18,Garlic,1,1,1,1,1,1,1,0.5,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
 19,Carrot,1,1,1,1,1,1,1,0.4,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
 20,Potato,1,1,1,1,1,1,1,0.3,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
-21,Yogurt,1,0,1,0,1,1,1,2.2,Poore & Nemecek (2018) via Our World in Data (dairy, similar order to milk)
+21,Yogurt,1,0,1,0,1,1,1,2.2,"Poore & Nemecek (2018) via Our World in Data (dairy, similar order to milk)"
 22,Salmon,1,0,0,1,1,1,1,5.4,Poore & Nemecek (2018) via Our World in Data (farmed vs wild differ substantially) -- TODO verify exact figure
-23,Lentils,1,1,1,1,1,1,1,0.9,Poore & Nemecek (2018) via Our World in Data (legume, low-footprint plant protein)
-24,Chickpeas,1,1,1,1,1,1,1,0.8,Poore & Nemecek (2018) via Our World in Data (legume, low-footprint plant protein)
+23,Lentils,1,1,1,1,1,1,1,0.9,"Poore & Nemecek (2018) via Our World in Data (legume, low-footprint plant protein)"
+24,Chickpeas,1,1,1,1,1,1,1,0.8,"Poore & Nemecek (2018) via Our World in Data (legume, low-footprint plant protein)"
 25,Basil,1,1,1,1,1,1,1,0.3,Poore & Nemecek (2018) via Our World in Data (low-footprint plant food)
-26,Mozzarella,1,0,1,0,1,1,1,8.5,Poore & Nemecek (2018) via Our World in Data (softer/fresher cheese, likely lower than aged hard cheese) -- TODO verify exact figure
-27,Parmesan,1,0,0,0,1,1,1,21.0,estimate for the demo, not yet sourced -- TODO verify (taken equal to cheese)
-28,Chili,1,1,1,1,1,1,1,0.5,estimate for the demo, not yet sourced -- TODO verify
-29,Apple,1,1,1,1,1,1,1,0.4,estimate for the demo, not yet sourced -- TODO verify
+26,Mozzarella,1,0,1,0,1,1,1,8.5,"Poore & Nemecek (2018) via Our World in Data (softer/fresher cheese, likely lower than aged hard cheese) -- TODO verify exact figure"
+27,Parmesan,1,0,0,0,1,1,1,21.0,"estimate for the demo, not yet sourced -- TODO verify (taken equal to cheese)"
+28,Chili,1,1,1,1,1,1,1,0.5,"estimate for the demo, not yet sourced -- TODO verify"
+29,Apple,1,1,1,1,1,1,1,0.4,"estimate for the demo, not yet sourced -- TODO verify"

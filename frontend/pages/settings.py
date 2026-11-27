@@ -55,8 +55,8 @@ with st.container(key="setgroup_location"):
 
 with st.container(key="setgroup_notifications"):
     st.subheader(t("set_notifications"))
-    st.toggle("Notifications (demo only -- nothing is actually sent)",
-              value=True, key="notifications_enabled")
+    st.session_state.setdefault("notifications_enabled", True)
+    st.toggle("Notifications (demo only -- nothing is actually sent)", key="notifications_enabled")
 
 with st.container(key="setgroup_profile"):
     st.subheader(t("edit_profile"))
@@ -87,7 +87,8 @@ with st.container(key="setgroup_profile"):
 
 with st.container(key="setgroup_privacy"):
     st.subheader(t("set_privacy"))
-    st.toggle("Show approximate distance only", value=True, key="privacy_approx_distance")
+    st.session_state.setdefault("privacy_approx_distance", True)
+    st.toggle("Show approximate distance only", key="privacy_approx_distance")
 
 with st.container(key="setgroup_about"):
     st.subheader(t("set_about"))
@@ -104,8 +105,8 @@ if st.button(t("logout_button")):
     st.switch_page("frontend/pages/home.py")
 
 with st.expander(t("set_demo")):
-    st.toggle("Demo bot (auto-reply + auto-accept as NPC owners)",
-              value=demo_bot.is_enabled(), key="demo_bot_enabled")
+    st.session_state.setdefault("demo_bot_enabled", True)
+    st.toggle("Demo bot (auto-reply + auto-accept as NPC owners)", key="demo_bot_enabled")
 
     if st.button("Reset demo data"):
         db.reset_demo_store()

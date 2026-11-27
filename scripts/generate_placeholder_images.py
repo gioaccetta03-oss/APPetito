@@ -1,36 +1,30 @@
 # -*- coding: utf-8 -*-
-"""Generates placeholder illustrations for the demo seed data: initials
-avatars for users, coloured emoji cards for food/meal posts. These are
-locally generated illustrations, not photos of real people -- swap them
-for real designs any time by replacing the files at the same paths.
+"""Generates the placeholder tiles used by the demo data: pale squares with a
+photo icon and the word "Photo", in the three tints of the mockups. These are
+not photos -- swap them for real ones any time by replacing the files at the
+same paths (keep the names).
 
 Run once (from the repo root):
     python scripts/generate_placeholder_images.py
 """
-import colorsys
-import csv
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
-AVATARS_DIR = ROOT / "assets" / "avatars"
-POSTS_DIR = ROOT / "assets" / "posts"
+OUT_DIR = ROOT / "assets" / "placeholders"
 
-SIZE = 256
-FOOD_EMOJI = "\U0001f371"  # bento box
-MEAL_EMOJI = "\U0001f37d"  # fork and plate
-
-
-def _color_for(seed_text):
-    hue = (hash(seed_text) % 360) / 360
-    r, g, b = colorsys.hls_to_rgb(hue, 0.6, 0.55)
-    return int(r * 255), int(g * 255), int(b * 255)
+SIZE = 480
+# (background, ink): peach/red, pale green/green, pale yellow/ochre
+TINTS = [
+    ((247, 217, 201), (217, 71, 61)),
+    ((230, 240, 224), (79, 138, 62)),
+    ((242, 230, 201), (154, 116, 22)),
+]
 
 
 def _font(size):
-    for name in ("seguiemj.ttf", "arial.ttf", "DejaVuSans.ttf"):
+    for name in ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"):
         try:
             return ImageFont.truetype(name, size)
         except OSError:
@@ -38,44 +32,27 @@ def _font(size):
     return ImageFont.load_default()
 
 
-def _centered_text(draw, text, font, fill="white"):
-    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
-    width, height = right - left, bottom - top
-    draw.text(((SIZE - width) / 2 - left, (SIZE - height) / 2 - top), text, font=font, fill=fill)
-
-
-def _save_card(seed_text, big_text, font_size, out_path):
-    image = Image.new("RGB", (SIZE, SIZE), _color_for(seed_text))
+def make_tile(tint, out_path):
+    background, ink = tint
+    image = Image.new("RGB", (SIZE, SIZE), background)
     draw = ImageDraw.Draw(image)
-    _centered_text(draw, big_text, _font(font_size))
+    # picture-frame icon: rounded square, a sun and a hill
+    draw.rounded_rectangle((180, 150, 300, 270), radius=18, outline=ink, width=11)
+    draw.ellipse((206, 176, 232, 202), outline=ink, width=9)
+    draw.line((196, 264, 262, 204, 296, 236), fill=ink, width=11, joint="curve")
+    font = _font(44)
+    left, _top, right, _bottom = draw.textbbox((0, 0), "Photo", font=font)
+    draw.text(((SIZE - (right - left)) / 2, 296), "Photo", font=font, fill=ink)
     image.save(out_path)
 
 
-def make_avatar(name, out_path):
-    initials = "".join(part[0].upper() for part in name.split()[:2]) or "?"
-    _save_card(name, initials, 96, out_path)
-
-
-def make_post_card(title, kind, out_path):
-    emoji = FOOD_EMOJI if kind == "food" else MEAL_EMOJI
-    _save_card(title, emoji, 120, out_path)
-
-
 def main():
-    AVATARS_DIR.mkdir(parents=True, exist_ok=True)
-    POSTS_DIR.mkdir(parents=True, exist_ok=True)
-
-    with open(DATA_DIR / "users.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            make_avatar(row["name"], AVATARS_DIR / f"user_{row['id']}.png")
-    make_avatar("New Student", AVATARS_DIR / "_fallback.png")
-
-    with open(DATA_DIR / "posts.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            make_post_card(row["title"], row["kind"], POSTS_DIR / f"post_{row['id']}.png")
-    make_post_card("generic item", "food", POSTS_DIR / "_fallback.png")
-
-    print(f"Generated avatars in {AVATARS_DIR} and post cards in {POSTS_DIR}.")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for index in range(6):   # a student's posts (profile photo grid)
+        make_tile(TINTS[index % 3], OUT_DIR / f"tile_{index + 1}.png")
+    for index in range(3):   # the three photos of a Moment
+        make_tile(TINTS[index % 3], OUT_DIR / f"moment_{index + 1}.png")
+    print(f"Generated placeholder tiles in {OUT_DIR}.")
 
 
 if __name__ == "__main__":

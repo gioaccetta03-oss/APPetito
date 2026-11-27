@@ -99,7 +99,10 @@ def _guest_line(current_match):
     seats = t("seats_left", n=post["meal"]["seats_left"])
     if not is_owner and str(user["id"]) in guests:
         others = len(guests) - 1
-        me = t("you_plus_guests", n=others) if others else t("you_only")
+        if others:
+            me = t("you_plus_one" if others == 1 else "you_plus_guests", n=others)
+        else:
+            me = t("you_only")
         return f"{me} · {seats}"
     return f"{t('guests_count', n=len(guests))} · {seats}"
 

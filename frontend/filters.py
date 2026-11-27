@@ -16,12 +16,15 @@ EXPIRY_WINDOWS = {"6h": 6, "12h": 12, "24h": 24, "48h": 48, "Any": None}
 MEAL_DATE_CHOICES = ["Any day", "Today", "Tomorrow", "This week", "Pick a date"]
 
 
-# Widget values Feed and Map share. Streamlit forgets the state of a widget
+# Widget values that must outlive their page (Feed/Map filters, Settings). Streamlit forgets the state of a widget
 # that isn't drawn during a run, so app.py re-asserts these on every run.
 SHARED_KEYS = [
     "filter_max_distance", "filter_max_price", "filter_only_compatible", "filter_sort_by",
     "filter_expiry_window", "filter_meal_date", "filter_meal_picked_date",
     "filter_meal_time_range", "feed_category", "map_search",
+    # Settings: these apply to every page, long after Settings is left
+    "colorblind_theme", "dark_mode", "language", "privacy_approx_distance",
+    "notifications_enabled", "demo_bot_enabled",
 ]
 
 
@@ -163,7 +166,7 @@ def compute_rows(user, filter_values, now):
 
     rows = []
     for post in posts:
-        if post is None or post.get("owner") is None:
+        if post is None or post.get("owner") is None or queries.is_past(post, now):
             continue
         owner = post["owner"]
         price = float((post.get("food") or post.get("meal") or {}).get("price_eur", 0))

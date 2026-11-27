@@ -33,7 +33,7 @@ uploads = offer_form.photo_picker("meal_photos")
 offer_form.label("when")
 days = [now.date() + timedelta(days=offset) for offset in range(DAYS_AHEAD)]
 day_col, time_col = st.columns(2)
-event_day = day_col.selectbox(t("day"), days, key="meal_day",
+event_day = day_col.selectbox(t("day"), days, key="meal_day", index=0 if now.hour < 20 else 1,
                               format_func=lambda d: timefmt.day(datetime.combine(d, time(20, 0)), now))
 event_time = time_col.time_input(t("time"), value=time(20, 0), key="meal_time")
 

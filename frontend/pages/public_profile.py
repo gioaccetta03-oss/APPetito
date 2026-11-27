@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Another student's profile -- reached by tapping their name anywhere in the app."""
+from datetime import datetime
+
 import streamlit as st
 
 from backend import queries
@@ -28,7 +30,7 @@ if person is None:
 
 render_profile(viewer, person)
 
-open_posts = [post for post in queries.get_user_posts(person["id"]) if post["status"] == "open"]
+open_posts = [post for post in queries.get_user_posts(person["id"]) if post["status"] == "open" and not queries.is_past(post, datetime.now())]
 if open_posts:
     st.subheader(t("open_offers"))
     card_css()

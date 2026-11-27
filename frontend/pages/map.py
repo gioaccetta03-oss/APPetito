@@ -67,6 +67,11 @@ st.markdown(f"""
 .stApp .st-key-mapkinds button p {{ font-weight: 600; font-size: 0.82rem !important; white-space: nowrap; }}
 .stApp .st-key-mapkinds button[aria-checked="true"] {{ background: {colors['dark_text']} !important; }}
 .stApp .st-key-mapkinds button[aria-checked="true"] p {{ color: #FFFFFF !important; }}
+.st-key-mapkinds button:nth-of-type(2) p::before, .st-key-mapkinds button:nth-of-type(3) p::before {{
+    content: ""; display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; margin-right: 0.35rem;
+}}
+.st-key-mapkinds button:nth-of-type(2) p::before {{ background: {colors['leaf']}; }}
+.st-key-mapkinds button:nth-of-type(3) p::before {{ background: {colors['tomato']}; }}
 .st-key-mapcanvas iframe {{ display: block; }}
 .map-credit {{
     display: table; margin-left: auto; background: rgba(255,255,255,0.8); border-radius: 8px;

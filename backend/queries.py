@@ -114,6 +114,16 @@ def get_feed(kind=None, status="open", exclude_user_id=None):
     return [get_post_detail(post["id"]) for post in posts]
 
 
+def is_past(post_detail, now):
+    """True once there's nothing left to ask for: the meal has started, or the
+    pick-up window (or the food's expiry) is over."""
+    if post_detail["kind"] == KIND_MEAL:
+        ends = post_detail.get("event_at")
+    else:
+        ends = parse_ts(post_detail.get("pickup_end") or post_detail["expiry_at"])
+    return ends is not None and ends < now
+
+
 def get_user_posts(user_id):
     """All of a user's own posts, any status -- for their profile page."""
     return [get_post_detail(post["id"]) for post in db.get(POSTS, {"user_id": user_id})]

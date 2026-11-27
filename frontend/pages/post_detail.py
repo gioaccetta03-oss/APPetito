@@ -172,7 +172,7 @@ if is_own_post:
     st.info(t("own_post"))
 else:
     conversation = active_conversation(user["id"], post["id"])
-    can_request = post["status"] == "open" and (not is_meal or int(post["meal"]["seats_left"]) > 0)
+    can_request = post["status"] == "open" and not queries.is_past(post, now) and (not is_meal or int(post["meal"]["seats_left"]) > 0)
     label = t("open_chat") if conversation else t("cta_meal" if is_meal else "cta_food")
     with st.container(key="detail_cta"):
         if st.button(label, key="detail_cta_btn", width="stretch",

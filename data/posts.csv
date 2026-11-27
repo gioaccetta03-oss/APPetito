@@ -1,21 +1,47 @@
-id,user_id,kind,title,description,status,sealed_packaged,lat,lng,created_at,photo_url
-1,1,food,3 yogurts expiring tomorrow,Three sealed yogurts I will not finish before they expire,open,1,48.1173,-1.6778,2026-11-26 18:00:00,assets/posts/post_1.png
-2,2,food,Leftover vegan pasta bake,Half a tray of vegan pasta bake still sealed in its container,closed,1,48.1155,-1.6825,2026-11-23 19:30:00,assets/posts/post_2.png
-3,3,food,Unopened bag of rice,Unopened 2kg bag of rice I bought too much of,open,1,48.1295,-1.6895,2026-11-25 12:00:00,assets/posts/post_3.png
-4,4,food,Halal chicken breasts (2 packs),Two sealed packs of halal chicken breast fillets,open,1,48.1210,-1.6705,2026-11-26 08:00:00,assets/posts/post_4.png
-5,5,food,Gluten-free rice crackers,Unopened bag of gluten-free rice crackers,open,1,48.1090,-1.6810,2026-11-26 15:00:00,assets/posts/post_5.png
-6,6,food,Fresh tomatoes and lettuce,A box of fresh tomatoes and lettuce from my CSA share,open,1,48.1195,-1.6650,2026-11-26 17:00:00,assets/posts/post_6.png
-7,7,food,Milk (2 cartons),Two sealed cartons of milk I will not use in time,open,1,48.1320,-1.6930,2026-11-26 09:00:00,assets/posts/post_7.png
-8,8,food,Unopened almond butter jar,Sealed jar of almond butter that contains nuts,open,1,48.0496,-1.7355,2026-11-25 20:00:00,assets/posts/post_8.png
-9,9,food,Veggie box with carrots potatoes and onions,A box of fresh carrots potatoes and onions,closed,1,48.1230,-1.6740,2026-11-24 10:00:00,assets/posts/post_9.png
-10,10,food,Chickpeas and lentils (dry packs),Two sealed dry packs of chickpeas and lentils,open,1,48.0530,-1.7300,2026-11-25 14:00:00,assets/posts/post_10.png
-11,8,food,Spare protein bars (unopened box),A sealed box of protein bars containing peanuts,open,1,48.0496,-1.7355,2026-11-25 21:00:00,assets/posts/post_11.png
-12,1,meal,Cooking pasta tonight - join me!,Making a big pot of pasta and would love some company,open,,48.1173,-1.6778,2026-11-26 11:00:00,assets/posts/post_12.png
-13,6,meal,Sunday dinner at mine,A home-cooked dinner for anyone who wants company,open,,48.1195,-1.6650,2026-11-24 08:00:00,assets/posts/post_13.png
-14,4,meal,Halal BBQ night,Halal BBQ with friends and everyone welcome,open,,48.1210,-1.6705,2026-11-26 07:00:00,assets/posts/post_14.png
-15,9,meal,Vegetarian potluck,A relaxed vegetarian potluck dinner,open,,48.1230,-1.6740,2026-11-25 09:00:00,assets/posts/post_15.png
-16,2,meal,Vegan taco night,Vegan tacos with plenty for a few more people,open,,48.1155,-1.6825,2026-11-23 18:00:00,assets/posts/post_16.png
-17,7,meal,Lactose-free brunch,A lactose-free brunch spread,open,,48.1320,-1.6930,2026-11-24 09:00:00,assets/posts/post_17.png
-18,5,meal,Gluten-free dinner party,A fully gluten-free dinner party,open,,48.1090,-1.6810,2026-11-26 10:00:00,assets/posts/post_18.png
-19,3,meal,Game night + pizza,Pizza and board games - table is full now,matched,,48.1295,-1.6895,2026-11-22 20:00:00,assets/posts/post_19.png
-20,10,meal,Birthday dinner - come celebrate,Celebrating my birthday with a home-cooked dinner,open,,48.0530,-1.7300,2026-11-25 10:00:00,assets/posts/post_20.png
+id,user_id,kind,title,description,status,sealed_packaged,lat,lng,created_at,photo_url,address_private,meal_type,bag_description,best_before_note,pickup_start,pickup_end
+3,3,food,Unopened bag of rice,Unopened 2kg bag of rice I bought too much of,open,1,48.1295,-1.6895,day-1 12:00,,,,,,,
+4,4,food,Halal chicken breasts (2 packs),Two sealed packs of halal chicken breast fillets,open,1,48.1210,-1.6705,day-1 12:00,,,,,,,
+5,5,food,Gluten-free rice crackers,Unopened bag of gluten-free rice crackers,open,1,48.1090,-1.6810,day-1 12:00,,,,,,,
+6,6,food,Fresh tomatoes and lettuce,A box of fresh tomatoes and lettuce from my CSA share,open,1,48.1195,-1.6650,day-1 12:00,,,,,,,
+7,7,food,Milk (2 cartons),Two sealed cartons of milk I will not use in time,open,1,48.1320,-1.6930,day-1 12:00,,,,,,,
+8,8,food,Unopened almond butter jar,Sealed jar of almond butter that contains nuts,open,1,48.1100,-1.6700,day-1 12:00,,,,,,,
+9,9,food,Veggie box with carrots potatoes and onions,,closed,1,48.1230,-1.6740,day-4 10:00,,,,,,,
+11,8,food,Spare protein bars (unopened box),A sealed box of protein bars containing peanuts,open,1,48.1100,-1.6700,day-1 12:00,,,,,,,
+13,6,meal,Sunday dinner at mine,A home-cooked dinner for anyone who wants company,open,,48.1195,-1.6650,day-1 12:00,,,dinner,,,,
+14,4,meal,Halal BBQ night,Halal BBQ with friends and everyone welcome,open,,48.1210,-1.6705,day-1 12:00,,,dinner,,,,
+15,9,meal,Vegetarian potluck,A relaxed vegetarian potluck dinner,open,,48.1230,-1.6740,day-1 12:00,,,dinner,,,,
+16,2,meal,Vegan taco night,Vegan tacos with plenty for a few more people,open,,48.1155,-1.6825,day-1 12:00,,,dinner,,,,
+17,7,meal,Lactose-free brunch,A lactose-free brunch spread,open,,48.1320,-1.6930,day-1 12:00,,,lunch,,,,
+18,5,meal,Gluten-free dinner party,A fully gluten-free dinner party,open,,48.1090,-1.6810,day-1 12:00,,,dinner,,,,
+21,10,meal,Pasta night at my place,Too much pasta for one. Come and help me finish it!,open,,48.1205,-1.6755,day-1 12:00,assets/placeholders/tile_1.png,"3 impasse de la Demo, 35000 Rennes (made-up address)",dinner,,,,
+22,11,food,Leaving for the weekend: fridge giveaway,"Yogurts, veggies and half a loaf looking for a home.",open,1,48.1118,-1.6869,day-1 12:00,,"8 allee de la Demo, 35000 Rennes (made-up address)",,"4 yogurts, a bag of carrots and half a loaf of bread","Yogurt Sunday, bread Saturday",next(17:00) 10:00,next(17:00) 18:00
+23,12,meal,Curry & chat,,closed,,48.1190,-1.6700,day-3 12:00,,"5 square de la Demo, 35000 Rennes (made-up address)",dinner,,,,
+24,12,meal,Sunday lunch,,closed,,48.1190,-1.6700,day-7 12:00,,,lunch,,,,
+25,8,food,Bread and fruit,,closed,1,48.1100,-1.6700,day-6 12:00,,,,,,,
+26,1,meal,Pasta night,"Pasta al pomodoro, the way we make it at home.",open,,48.1173,-1.6778,day-1 12:00,,"14 passage de la Demo, 35000 Rennes (made-up address)",dinner,,,,
+27,1,food,Fridge giveaway,,open,1,48.1173,-1.6778,day-1 12:00,,"14 passage de la Demo, 35000 Rennes (made-up address)",,"Yogurts, tomatoes and carrots",Everything good until the weekend,day+3 10:00,day+3 18:00
+100,10,meal,Carbonara evening,,closed,,48.1205,-1.6755,day-9 12:00,assets/placeholders/tile_2.png,,dinner,,,,
+101,10,meal,Risotto and board games,,closed,,48.1205,-1.6755,day-14 12:00,assets/placeholders/tile_3.png,,dinner,,,,
+102,10,meal,Pesto Friday,,closed,,48.1205,-1.6755,day-19 12:00,assets/placeholders/tile_4.png,,dinner,,,,
+103,10,meal,Gnocchi night,,closed,,48.1205,-1.6755,day-24 12:00,assets/placeholders/tile_5.png,,dinner,,,,
+104,10,meal,Tiramisu and talk,,closed,,48.1205,-1.6755,day-29 12:00,assets/placeholders/tile_6.png,,dinner,,,,
+105,10,meal,Pizza from scratch,,closed,,48.1205,-1.6755,day-34 12:00,,,dinner,,,,
+106,10,meal,Minestrone Monday,,closed,,48.1205,-1.6755,day-39 12:00,,,dinner,,,,
+107,10,meal,Aglio e olio,,closed,,48.1205,-1.6755,day-44 12:00,,,dinner,,,,
+108,10,meal,Lasagna rehearsal,,closed,,48.1205,-1.6755,day-49 12:00,,,dinner,,,,
+109,10,meal,Orecchiette dinner,,closed,,48.1205,-1.6755,day-54 12:00,,,dinner,,,,
+110,10,meal,Sunday ragu,,closed,,48.1205,-1.6755,day-59 12:00,,,dinner,,,,
+111,10,meal,Bruschetta evening,,closed,,48.1205,-1.6755,day-64 12:00,,,dinner,,,,
+112,10,meal,End of exams pasta,,closed,,48.1205,-1.6755,day-69 12:00,,,dinner,,,,
+120,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-10 12:00,,,,,,,
+121,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-17 12:00,,,,,,,
+122,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-24 12:00,,,,,,,
+123,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-31 12:00,,,,,,,
+124,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-38 12:00,,,,,,,
+125,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-45 12:00,,,,,,,
+126,11,food,Weekend fridge clear-out,,closed,1,48.1118,-1.6869,day-52 12:00,,,,,,,
+130,13,food,Spare groceries,,closed,1,48.1150,-1.6760,day-13 12:00,,,,,,,
+131,13,food,Spare groceries,,closed,1,48.1150,-1.6760,day-19 12:00,,,,,,,
+132,13,food,Spare groceries,,closed,1,48.1150,-1.6760,day-25 12:00,,,,,,,
+133,13,food,Spare groceries,,closed,1,48.1150,-1.6760,day-31 12:00,,,,,,,
+134,13,food,Spare groceries,,closed,1,48.1150,-1.6760,day-37 12:00,,,,,,,

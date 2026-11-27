@@ -220,7 +220,7 @@ def offer_card(user, post, distance_km=None, score=None, now=None):
             if tags:
                 st.markdown(f"<div>{tags}</div>", unsafe_allow_html=True)
 
-            if str(post["user_id"]) == str(user["id"]) or post["status"] != "open":
+            if str(post["user_id"]) == str(user["id"]) or post["status"] != "open" or queries.is_past(post, now):
                 return
             conversation = active_conversation(user["id"], post_id)
             label = t("open_chat") if conversation else t("cta_meal" if kind == "meal" else "cta_food")

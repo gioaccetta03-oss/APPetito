@@ -47,11 +47,13 @@ def test_save_photo_writes_to_local_uploads_in_csv_mode(tmp_path, monkeypatch):
     assert saved_file.read_bytes() == b"fake-image-bytes"
 
 
-def test_seed_user_and_post_photos_exist_on_disk():
-    with open(REPO_ROOT / "data" / "users.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            assert (REPO_ROOT / row["photo_url"]).is_file(), row["photo_url"]
-
-    with open(REPO_ROOT / "data" / "posts.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            assert (REPO_ROOT / row["photo_url"]).is_file(), row["photo_url"]
+def test_seed_photo_paths_exist_on_disk():
+    """A blank photo is fine (initials / illustration are shown); a path must exist."""
+    found = 0
+    for table, column in (("users", "photo_url"), ("posts", "photo_url"), ("reviews", "photos")):
+        with open(REPO_ROOT / "data" / f"{table}.csv", newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                for path in filter(None, (row.get(column) or "").split(";")):
+                    assert (REPO_ROOT / path).is_file(), path
+                    found += 1
+    assert found >= 9

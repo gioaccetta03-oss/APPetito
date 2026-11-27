@@ -37,6 +37,8 @@ def request_item(post_id, seeker_id, now=None):
     post = queries.get_post(post_id)
     if post is None or post["status"] != STATUS_OPEN:
         raise ServiceError("This post is no longer available.")
+    if queries.is_past(queries.get_post_detail(post_id), now):
+        raise ServiceError("This offer's time has passed.")
     if str(post["user_id"]) == str(seeker_id):
         raise ServiceError("You can't request your own post.")
 

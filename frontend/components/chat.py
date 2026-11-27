@@ -133,10 +133,10 @@ def chat_css():
     /* chat header: other person's name and role in the title slot */
     .st-key-chatwho {{ gap: 0 !important; }}
     .st-key-chatwho [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
-    .st-key-chatwho button {{
+    .stApp .st-key-appheader .st-key-chatwho button {{
         border: none !important; background: transparent !important; box-shadow: none !important;
         width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important;
-        border-radius: 0 !important;
+        border-radius: 0 !important; white-space: nowrap;
     }}
     .stApp .st-key-appheader .st-key-chatwho button p {{ font-weight: 700; font-size: 1.05rem !important; }}
     </style>
