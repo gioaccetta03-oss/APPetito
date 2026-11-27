@@ -39,7 +39,12 @@ if post["ingredients"]:
         for ingredient in post["ingredients"]:
             st.write(f"- {ingredient['name']}")
 
-score, components = scoring.match_score(user, post["owner"], post, now, owner_rating=post["owner_rating"])
+community_mean_rating = queries.get_community_mean_rating()
+score, components = scoring.match_score(
+    user, post["owner"], post, now,
+    owner_rating=post["owner_rating"], owner_rating_count=post["owner_rating_count"],
+    community_mean_rating=community_mean_rating,
+)
 render_score_breakdown(score, components)
 
 st.divider()

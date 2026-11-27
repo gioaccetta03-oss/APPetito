@@ -2,25 +2,45 @@
 """Environmental/economic impact of a saved item. Pure functions, no database.
 
 All assumptions live here, in one place, so they're easy to swap for a
-published source later.
+published source later. See docs/METHODOLOGY.md for the full writeup:
+the counterfactual we assume, where each number comes from, and its
+limitations -- this file only has the short version.
 """
+
+# Counterfactual: a shared item is one the receiver didn't have to buy or
+# cook themselves, so we count the emissions/cost of producing *that* item
+# as avoided. We do NOT claim it offsets anything beyond that.
 
 # TODO: replace with published value + source
 DEFAULT_CO2_PER_KG = 2.5  # kg CO2 saved per kg of food rescued, if ingredients are unknown
 
-# TODO: replace with published value + source
-EUROS_PER_KG = 4.0  # average euros a student saves per kg of food rescued
+# Estimate, not a cited figure -- a rough average grocery price per kg in a
+# French university town. Shown in the UI as an estimate.
+EUROS_PER_KG = 4.0
 
 # TODO: replace with published value + source
 KG_PER_MEAL_PORTION = 0.4  # assumed weight of one shared meal portion, in kg
 
 
 def co2_per_kg_for(ingredients):
-    """Average co2_per_kg across a dish's ingredients, or the default if unknown."""
-    values = [float(ing["co2_per_kg"]) for ing in ingredients if ing.get("co2_per_kg")]
-    if not values:
+    """A dish's average co2_per_kg, weighted by each ingredient's
+    `weight_kg` (its relative share of the dish, from post_ingredient --
+    not necessarily true grams). Ingredients with no weight set default to
+    an equal share, which makes this the same as a plain average when
+    nobody has specified quantities -- see METHODOLOGY.md for why that's
+    an acceptable fallback for a demo.
+    """
+    weighted_sum = 0.0
+    total_weight = 0.0
+    for ingredient in ingredients:
+        if not ingredient.get("co2_per_kg"):
+            continue
+        weight = float(ingredient.get("weight_kg") or 0) or 1.0
+        weighted_sum += float(ingredient["co2_per_kg"]) * weight
+        total_weight += weight
+    if total_weight == 0:
         return DEFAULT_CO2_PER_KG
-    return sum(values) / len(values)
+    return weighted_sum / total_weight
 
 
 def impact_for_kg(weight_kg, ingredients=None):
@@ -34,7 +54,10 @@ def impact_for_kg(weight_kg, ingredients=None):
 
 
 def impact_for_meal_seat(ingredients=None):
-    """Impact of one shared meal seat (we don't track the host's exact portion size)."""
+    """Impact of one shared meal seat. Conservative on purpose: we only count
+    the food-production footprint of that one portion (KG_PER_MEAL_PORTION),
+    not any wider claim about avoiding a separate meal elsewhere -- see
+    METHODOLOGY.md."""
     return impact_for_kg(KG_PER_MEAL_PORTION, ingredients)
 
 

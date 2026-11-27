@@ -45,7 +45,8 @@ create table if not exists ingredients (
   halal smallint not null default 1,
   nut_free smallint not null default 1,
   egg_free smallint not null default 1,
-  co2_per_kg double precision not null default 0
+  co2_per_kg double precision not null default 0,
+  co2_source text  -- citation/assumption for co2_per_kg -- see docs/METHODOLOGY.md
 );
 
 create table if not exists posts (

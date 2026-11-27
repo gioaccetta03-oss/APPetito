@@ -39,3 +39,8 @@ create table if not exists messages (
 -- Supabase dashboard (Storage -> New bucket -> Public) before uploads work.
 -- ---------------------------------------------------------------------------
 alter table posts add column if not exists photo_url text;
+
+-- ---------------------------------------------------------------------------
+-- Step 8: CO2 methodology audit -- see docs/METHODOLOGY.md.
+-- ---------------------------------------------------------------------------
+alter table ingredients add column if not exists co2_source text;

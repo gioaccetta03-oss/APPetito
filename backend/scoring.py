@@ -3,21 +3,40 @@
 
 This is what the tests in tests/test_scoring.py check directly.
 """
-from math import radians, sin, cos, sqrt, atan2
+from math import exp, radians, sin, cos, sqrt, atan2
 
 from backend.models import DIET_COLUMNS
 
 EARTH_RADIUS_KM = 6371.0
 
+# Diet/allergy compatibility is a HARD FILTER (see is_compatible_with_user,
+# used by frontend/filters.py), never a component of the score below -- an
+# incompatible dish isn't "scored lower", it's excluded entirely.
+
 # Weights for the overall matching score. They MUST sum to 1 -- see
-# tests/test_scoring.py::test_weights_sum_to_one.
+# tests/test_scoring.py::test_weights_sum_to_one. Every component below is
+# normalised to 0..1 before being weighted, so the final score is 0..100.
 WEIGHTS = {
-    "distance": 0.25,    # closer is better
-    "interests": 0.15,   # shared interests (Jaccard similarity)
+    "distance": 0.25,    # closer is better (exponential decay, see DISTANCE_SCALE_KM)
+    "interests": 0.15,   # shared interests (overlap coefficient, see _overlap_coefficient)
     "language": 0.10,    # at least one shared language
-    "rating": 0.20,      # owner's average review rating
+    "rating": 0.20,      # owner's rating, Bayesian-shrunk toward the community mean
     "timing": 0.30,      # food: how urgent the expiry is / meal: how soon it is
 }
+
+# Distance decays exponentially rather than linearly: most students in our
+# seed data live within ~2km of each other (Rennes centre), with a couple
+# ~9km out (Ker Lann/Bruz) to exercise the distance filter. A 2km scale
+# means a ~1.4km walk still scores ~0.5, while the ~9km commuter posts are
+# heavily discounted in the score (though still visible via the Closest
+# sort or a widened distance filter).
+DISTANCE_SCALE_KM = 2.0
+
+# Bayesian shrinkage prior for ratings: a brand-new owner is scored as if
+# they already had this many reviews at the community's average rating, so
+# zero reviews reads as "average", not as "worst possible" (if ratings were
+# defaulted to the minimum) or "best possible" (if defaulted to 5).
+RATING_PRIOR_COUNT = 4
 
 
 def haversine_km(lat1, lng1, lat2, lng2):
@@ -104,30 +123,45 @@ def _split_list(text):
     return [item.strip().lower() for item in (text or "").split(";") if item.strip()]
 
 
-def _jaccard(list_a, list_b):
+def _overlap_coefficient(list_a, list_b):
+    """|A n B| / min(|A|, |B|) -- unlike Jaccard, this doesn't penalise a
+    user who simply listed many interests: matching all of a short list
+    scores 1.0 regardless of how long the other list is."""
     set_a, set_b = set(list_a), set(list_b)
-    if not set_a and not set_b:
+    if not set_a or not set_b:
         return 0.0
-    return len(set_a & set_b) / len(set_a | set_b)
+    return len(set_a & set_b) / min(len(set_a), len(set_b))
 
 
-def match_score(seeker, owner, post, now, owner_rating=None):
+def bayesian_rating(avg_rating, review_count, community_mean, prior_count=RATING_PRIOR_COUNT):
+    """Shrinks `avg_rating` toward `community_mean`, weighted by how many
+    reviews it's based on (`review_count`). A user with zero reviews
+    (`avg_rating=None`) gets exactly the community mean -- not an unfairly
+    low score. One with many reviews is barely shrunk at all."""
+    if avg_rating is None:
+        avg_rating, review_count = community_mean, 0
+    return (prior_count * community_mean + review_count * avg_rating) / (prior_count + review_count)
+
+
+def match_score(seeker, owner, post, now, owner_rating=None, owner_rating_count=0, community_mean_rating=3.5):
     """Weighted 0..100 match score between `seeker` and a post by `owner`.
 
     Returns (score, components) where components is a dict of the 0..1
     sub-scores that make up the final number -- used for the "why this
-    match?" breakdown shown in the UI.
+    match?" breakdown shown in the UI. Diet/allergy compatibility is never
+    part of this score -- see the module docstring note above WEIGHTS.
     """
     distance_km = haversine_km(seeker["lat"], seeker["lng"], owner["lat"], owner["lng"])
-    distance_score = max(0.0, 1 - min(distance_km / 10.0, 1.0))  # 0km -> 1, 10km+ -> 0
+    distance_score = exp(-distance_km / DISTANCE_SCALE_KM)
 
-    interests_score = _jaccard(_split_list(seeker.get("interests")), _split_list(owner.get("interests")))
+    interests_score = _overlap_coefficient(_split_list(seeker.get("interests")), _split_list(owner.get("interests")))
 
     seeker_langs = set(_split_list(seeker.get("languages")))
     owner_langs = set(_split_list(owner.get("languages")))
     language_score = 1.0 if seeker_langs & owner_langs else 0.0
 
-    rating_score = (owner_rating / 5.0) if owner_rating else 0.6  # no reviews yet: neutral default
+    shrunk_rating = bayesian_rating(owner_rating, owner_rating_count, community_mean_rating)
+    rating_score = shrunk_rating / 5.0
 
     if post["kind"] == "food":
         timing_score = expiry_urgency(post["expiry_at"], now)

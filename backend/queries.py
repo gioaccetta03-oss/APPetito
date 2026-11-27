@@ -38,17 +38,42 @@ def get_post(post_id):
 
 
 def get_post_ingredients(post_id):
+    """This post's ingredients, each carrying its `weight_kg` share from
+    `post_ingredient` (used to weight the CO2 average -- see impact.py)."""
     links = db.get(POST_INGREDIENT, {"post_id": post_id})
     ingredients_by_id = get_ingredients_by_id()
-    return [ingredients_by_id[link["ingredient_id"]] for link in links
-            if link["ingredient_id"] in ingredients_by_id]
+    result = []
+    for link in links:
+        ingredient = ingredients_by_id.get(link["ingredient_id"])
+        if ingredient is None:
+            continue
+        result.append({**ingredient, "weight_kg": link.get("weight_kg")})
+    return result
 
 
 def get_user_rating(user_id):
     """Average rating a user has received, or None if nobody has reviewed them yet."""
+    avg, _count = get_user_rating_stats(user_id)
+    return avg
+
+
+def get_user_rating_stats(user_id):
+    """(average_rating, review_count) for a user -- the count is what lets
+    scoring.bayesian_rating() shrink a brand-new user's score toward the
+    community mean instead of either extreme."""
     reviews = db.get(REVIEWS, {"reviewee_id": user_id})
     if not reviews:
-        return None
+        return None, 0
+    ratings = [float(review["rating"]) for review in reviews]
+    return round(sum(ratings) / len(ratings), 2), len(ratings)
+
+
+def get_community_mean_rating(default=3.5):
+    """Average rating across every review on the platform -- the Bayesian
+    prior that a brand-new owner's score is shrunk toward."""
+    reviews = db.get(REVIEWS)
+    if not reviews:
+        return default
     ratings = [float(review["rating"]) for review in reviews]
     return round(sum(ratings) / len(ratings), 2)
 
@@ -61,7 +86,7 @@ def get_post_detail(post_id):
     detail = dict(post)
     detail["ingredients"] = get_post_ingredients(post_id)
     detail["owner"] = get_user(post["user_id"])
-    detail["owner_rating"] = get_user_rating(post["user_id"])
+    detail["owner_rating"], detail["owner_rating_count"] = get_user_rating_stats(post["user_id"])
     if post["kind"] == KIND_FOOD:
         food_rows = db.get(FOOD, {"post_id": post_id})
         detail["food"] = food_rows[0] if food_rows else None

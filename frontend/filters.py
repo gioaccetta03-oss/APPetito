@@ -92,6 +92,7 @@ def _passes_meal_time_filter(post, filter_values, now):
 def compute_rows(user, filter_values, now):
     """Open posts (excluding the user's own), filtered and sorted per `filter_values`."""
     posts = queries.get_feed(kind=filter_values["kind"], status="open", exclude_user_id=user["id"])
+    community_mean_rating = queries.get_community_mean_rating()
 
     rows = []
     for post in posts:
@@ -112,7 +113,11 @@ def compute_rows(user, filter_values, now):
         if filter_values["kind"] == "meal" and not _passes_meal_time_filter(post, filter_values, now):
             continue
 
-        score, components = scoring.match_score(user, owner, post, now, owner_rating=post["owner_rating"])
+        score, components = scoring.match_score(
+            user, owner, post, now,
+            owner_rating=post["owner_rating"], owner_rating_count=post["owner_rating_count"],
+            community_mean_rating=community_mean_rating,
+        )
         rows.append({"post": post, "distance_km": distance_km, "score": score, "components": components})
 
     sort_by = filter_values["sort_by"]

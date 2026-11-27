@@ -23,9 +23,23 @@ ingredients = db.get(INGREDIENTS)
 ingredient_by_name = {row["name"]: row for row in ingredients}
 chosen_names = st.multiselect("Ingredients", list(ingredient_by_name))
 chosen_ingredients = [ingredient_by_name[name] for name in chosen_names]
+
+ingredient_weights = {}
 if chosen_ingredients:
     st.caption("This dish looks compatible with:")
     render_diet_badges(chosen_ingredients)
+    st.caption(
+        "Roughly how much of each, relative to the others? (equal by "
+        "default -- used to weight the CO2 estimate, e.g. a little beef and "
+        "a lot of rice)"
+    )
+    weight_cols = st.columns(len(chosen_ingredients))
+    for col, ingredient in zip(weight_cols, chosen_ingredients):
+        with col:
+            ingredient_weights[ingredient["id"]] = st.number_input(
+                ingredient["name"], min_value=0.1, value=1.0, step=0.5,
+                key=f"weight_{ingredient['id']}",
+            )
 
 with st.form("offer_form", clear_on_submit=True):
     title = st.text_input("Title", placeholder="e.g. 3 yogurts expiring tomorrow")
@@ -57,7 +71,7 @@ if submitted:
             services.create_food_post(
                 user["id"], user["lat"], user["lng"], title, description,
                 quantity_kg, price_eur, expiry_at,
-                [row["id"] for row in chosen_ingredients],
+                ingredient_weights,
                 photo_url=photo_url,
             )
         else:
@@ -65,7 +79,7 @@ if submitted:
             services.create_meal_post(
                 user["id"], user["lat"], user["lng"], title, description,
                 event_at, seats_total, price_eur,
-                [row["id"] for row in chosen_ingredients],
+                ingredient_weights,
                 photo_url=photo_url,
             )
         st.session_state["just_published"] = True

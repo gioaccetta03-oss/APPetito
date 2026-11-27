@@ -193,9 +193,14 @@ def mark_conversation_read(conversation_id, viewer_id, now=None):
 # --- creating posts ------------------------------------------------------------
 
 def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_eur,
-                      expiry_at, ingredient_ids, photo_url=None, now=None):
+                      expiry_at, ingredient_weights, photo_url=None, now=None):
     """Offer a food item. `sealed/packaged` is required for food safety --
-    the page must have the checkbox ticked before calling this."""
+    the page must have the checkbox ticked before calling this.
+
+    `ingredient_weights` is {ingredient_id: relative_weight} -- how much of
+    each chosen ingredient is in the dish, relative to the others (not
+    necessarily true kg). Used to weight the CO2 estimate, see impact.py.
+    """
     if not title.strip():
         raise ServiceError("Please give your post a title.")
     post = db.insert(POSTS, {
@@ -207,14 +212,14 @@ def create_food_post(user_id, lat, lng, title, description, quantity_kg, price_e
         "post_id": post["id"], "quantity_kg": quantity_kg, "price_eur": price_eur,
         "expiry_at": expiry_at.strftime(TS_FORMAT),
     })
-    for ingredient_id in ingredient_ids:
-        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": 0})
+    for ingredient_id, weight in ingredient_weights.items():
+        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": weight})
     return post
 
 
 def create_meal_post(user_id, lat, lng, title, description, event_at, seats_total,
-                      price_eur, ingredient_ids, photo_url=None, now=None):
-    """Offer a dinner invitation."""
+                      price_eur, ingredient_weights, photo_url=None, now=None):
+    """Offer a dinner invitation. See create_food_post() for `ingredient_weights`."""
     if not title.strip():
         raise ServiceError("Please give your post a title.")
     post = db.insert(POSTS, {
@@ -226,8 +231,8 @@ def create_meal_post(user_id, lat, lng, title, description, event_at, seats_tota
         "post_id": post["id"], "event_at": event_at.strftime(TS_FORMAT),
         "seats_total": seats_total, "seats_left": seats_total, "price_eur": price_eur,
     })
-    for ingredient_id in ingredient_ids:
-        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": 0})
+    for ingredient_id, weight in ingredient_weights.items():
+        db.insert(POST_INGREDIENT, {"post_id": post["id"], "ingredient_id": ingredient_id, "weight_kg": weight})
     return post
 
 
