@@ -6,7 +6,7 @@ Navigation is a hand-built bottom bar (mobile-app style), not Streamlit's own
 sidebar nav -- see frontend/components/bottom_nav.py."""
 import streamlit as st
 
-from frontend import session
+from frontend import navigation_history, session
 from frontend.components.bottom_nav import render_bottom_nav
 from frontend.filters import keep_filter_state
 from frontend.i18n import t
@@ -36,6 +36,7 @@ current_page = st.navigation(
 # st.stop() would otherwise be left unstyled and without navigation.
 inject_global_css()
 keep_filter_state()
+navigation_history.record(current_page.url_path)
 if session.get_current_user_id() is not None:
     # Welcome is where a mode gets picked, so its bar is always the 2-tab one.
     render_bottom_nav(

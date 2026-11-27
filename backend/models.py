@@ -14,11 +14,12 @@ VIEWS = "views"
 CONVERSATIONS = "conversations"
 MESSAGES = "messages"
 REVIEW_LIKES = "review_likes"
+FOLLOWS = "follows"
 
 ALL_TABLES = [
     USERS, INGREDIENTS, POSTS, FOOD, MEALS,
     POST_INGREDIENT, MATCHES, REVIEWS, VIEWS, CONVERSATIONS, MESSAGES,
-    REVIEW_LIKES,
+    REVIEW_LIKES, FOLLOWS,
 ]
 
 # tables that use a simple auto-incrementing "id" column (others use a

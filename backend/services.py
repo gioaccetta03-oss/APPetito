@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from backend import db, queries
 from backend.models import (
     USERS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
-    CONVERSATIONS, MESSAGES, REVIEW_LIKES,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
 )
@@ -272,7 +272,8 @@ def update_user_location(user_id, location_name, lat, lng):
     return rows[0] if rows else None
 
 
-def update_profile(user_id, bio, interests, languages, diet_needs, allergies, photo_url=None):
+def update_profile(user_id, bio, interests, languages, diet_needs, allergies, photo_url=None,
+                   study_year_programme=None, host_tags=None):
     """Settings -> Edit profile. `diet_needs` is a list of DIET_COLUMNS names
     the user currently needs; every other diet column is cleared."""
     from backend.models import DIET_COLUMNS
@@ -287,6 +288,39 @@ def update_profile(user_id, bio, interests, languages, diet_needs, allergies, ph
         values[column] = "1" if column in diet_needs else "0"
     if photo_url is not None:
         values["photo_url"] = photo_url
+    if study_year_programme is not None:
+        values["study_year_programme"] = study_year_programme.strip()
+    if host_tags is not None:
+        values["host_tags"] = ";".join(tag.strip() for tag in host_tags.split(";") if tag.strip())
 
     rows = db.update(USERS, {"id": user_id}, values)
     return rows[0] if rows else None
+
+
+# --- following and direct messages ---------------------------------------------
+
+def toggle_follow(follower_id, followed_id):
+    """Follow or unfollow. Returns True if following afterwards."""
+    if str(follower_id) == str(followed_id):
+        raise ServiceError("You can't follow yourself.")
+    key = {"follower_id": follower_id, "followed_id": followed_id}
+    if db.get(FOLLOWS, key):
+        db.delete(FOLLOWS, key)
+        return False
+    db.insert(FOLLOWS, key)
+    return True
+
+
+def open_direct_conversation(user_id, other_id, now=None):
+    """The chat between two students that isn't about a request: reused if it
+    exists (whoever started it), created otherwise."""
+    if str(user_id) == str(other_id):
+        raise ServiceError("You can't message yourself.")
+    existing = queries.get_direct_conversation(user_id, other_id)
+    if existing:
+        return existing
+    now = now or datetime.now()
+    return db.insert(CONVERSATIONS, {
+        "match_id": None, "seeker_id": user_id, "owner_id": other_id,
+        "created_at": _now_str(now), "last_message_at": _now_str(now),
+    })

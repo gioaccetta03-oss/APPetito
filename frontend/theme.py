@@ -110,6 +110,12 @@ def inject_global_css():
             display: none;
         }}
 
+        /* Streamlit pulls every markdown block up by 1rem to cancel a paragraph
+           margin; blocks made of our own divs have none, so they got squeezed */
+        .stApp [data-testid="stMarkdownContainer"]:has(> div:last-child) {{
+            margin-bottom: 0 !important;
+        }}
+
         /* phone-style centred column */
         .block-container {{
             max-width: {PHONE_WIDTH};

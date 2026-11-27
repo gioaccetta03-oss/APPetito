@@ -5,7 +5,7 @@ from datetime import datetime
 from backend import db, impact
 from backend.models import (
     USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
-    CONVERSATIONS, MESSAGES, REVIEW_LIKES,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS,
     KIND_FOOD, KIND_MEAL, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
 )
 
@@ -323,3 +323,49 @@ def get_inbox(user_id):
             "unread": get_unread_count(conversation["id"], user_id),
         })
     return inbox
+
+
+# --- profile -------------------------------------------------------------------
+
+def is_following(follower_id, followed_id):
+    return bool(db.get(FOLLOWS, {"follower_id": follower_id, "followed_id": followed_id}))
+
+
+def get_direct_conversation(user_a, user_b):
+    pair = {str(user_a), str(user_b)}
+    for conversation in get_conversations_for_user(user_a):
+        if conversation.get("match_id"):
+            continue
+        if {str(conversation["seeker_id"]), str(conversation["owner_id"])} == pair:
+            return conversation
+    return None
+
+
+def get_user_stats(user_id):
+    """What this student has given: meals actually hosted (at least one guest),
+    guests welcomed, and the CO2 saved by everything others received from them
+    (same impact model as everywhere else)."""
+    posts = db.get(POSTS, {"user_id": user_id})
+    hosted = guests = 0
+    weights, ingredient_lists = [], []
+    for post in posts:
+        completed = [m for m in get_matches_for_post(post["id"])
+                     if m["status"] in (MATCH_ACCEPTED, MATCH_DONE)]
+        if post["kind"] == KIND_MEAL and completed:
+            hosted += 1
+            guests += len(completed)
+        for match in completed:
+            pair = _impact_inputs_for_match(match)
+            if pair:
+                weights.append(pair[0])
+                ingredient_lists.append(pair[1])
+    _kg, co2, _euros = impact.total_impact(weights, ingredient_lists)
+    return {"tables_hosted": hosted, "guests": guests, "co2_kg": co2}
+
+
+def get_user_photos(user_id):
+    """Photos from the student's own posts and from the reviews they wrote."""
+    photos = [post["photo_url"] for post in db.get(POSTS, {"user_id": user_id}) if post.get("photo_url")]
+    for review in db.get(REVIEWS, {"reviewer_id": user_id}):
+        photos += review_photos(review)
+    return list(dict.fromkeys(photos))

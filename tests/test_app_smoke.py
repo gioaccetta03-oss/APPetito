@@ -121,7 +121,7 @@ def test_public_profile_page_runs():
     at.session_state["viewed_user_id"] = "3"  # Mei Chen, an NPC
     at.switch_page("frontend/pages/public_profile.py").run()
     assert not at.exception
-    assert any("Mei Chen" in title.value for title in at.title)
+    assert any("Mei Chen" in block.value for block in at.markdown)
 
 
 def test_public_profile_page_without_a_selected_user_stops_cleanly():

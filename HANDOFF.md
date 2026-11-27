@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-5 done, next is step 6
+# HANDOFF — design/mockup redesign, steps 1-6 done, next is step 7
 
 A new session should read this file fully before touching anything else.
 
@@ -18,8 +18,8 @@ Approved implementation order (from the user):
 3. ✅ feed cards + pills + review prompt + moments + FAB
 4. ✅ map with custom clickable pins + bottom card
 5. ✅ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
-6. ⬜ **(next)** profile (stats, follow, message, photos/reviews tabs)
-7. ⬜ Offer home + Host a meal + Give away food forms
+6. ✅ profile (stats, follow, message, photos/reviews tabs) + Settings restyle
+7. ⬜ **(next)** Offer home + Host a meal + Give away food forms
 8. ⬜ post detail restyle
 9. ⬜ seed data aligned to the mockups (Giulia/Marco/Sara/Anna/Luca/Tom)
 10. ⬜ tests + Playwright screenshots + doc updates
@@ -169,6 +169,21 @@ PHONE_WIDTH = "440px"
   the chat (the brief wants it; the chat mockup hides it).
 - Tests: 174 passing (`tests/test_chat.py` new).
 
+## What step 6 delivered
+
+- `components/profile_view.render_profile(viewer, person)` used by both
+  profile pages; own profile adds My offers / My requests / personal impact
+  expanders (the old review forms are gone: reviews come from the Feed).
+- `follows` table, `toggle_follow`, `open_direct_conversation`,
+  `get_user_stats` (giver side), `get_user_photos`, `users.host_tags`;
+  `conversations.match_id` nullable (schema + migration_003).
+- `frontend/navigation_history.back_page(url_path)`: back returns to the page a
+  detail page was opened from. Use it for post detail in step 8.
+- Settings: grouped white cards, no third-party names. Most Settings labels
+  below the section titles are still English only.
+- Theme now stops Streamlit from squeezing custom HTML blocks (global rule).
+- Tests: 183 passing (`tests/test_profile.py` new).
+
 ## Gotchas (apply to later screens)
 
 1. A button's label is in `button p`: style `font-size`/`color` there too.
@@ -183,31 +198,27 @@ PHONE_WIDTH = "440px"
 
 ## Open items
 
-- Step 5: the chat still uses a generic "Messages" header; the mockup wants
-  back + avatar + name + rating there.
-- Step 6: public profile's back goes to Feed/Welcome, not to the previous page.
-- **Settings restyle** (grouped white cards, chevrons) is in the brief but in no
-  numbered step: do it with step 6.
-- Settings' visible text names the UI framework and a palette's authors, which
-  breaks the "no brand names" rule: reword during that restyle.
 - Community impact block was removed from Welcome and not re-homed (ask user).
-- `style.APP_NAME`/`style.TAGLINE` may be dead code.
-- The demo user is still "Luca Moretti"; becomes Giulia in step 9.
+- `style.APP_NAME`/`style.TAGLINE` may be dead code;
+  `components/user_link.py` is now only used by post detail.
 - Feed distances are measured to the owner's exact position (shown bucketed).
-- Playwright not installed (step 10). Steps 1-2 were checked in the built-in
-  browser instead; colour-blind and dark mode were not re-checked visually.
+- A few strings are still English only (Offer form, post detail, Settings
+  details, profile's "post is live" message).
+- The demo user is still "Luca Moretti"; becomes Giulia in step 9.
+- Playwright not installed (step 10). Screens so far were checked in the
+  built-in browser; colour-blind and dark mode were not re-checked visually.
 
 ## Next actions
 
-1. `pytest -q` (expect 174 passed), then start the app.
-2. Step 6, per the brief's Profile section (`07-profile-photos.png`,
-   `08-profile-reviews.png`): `follows` table, direct conversations
-   (`conversations.match_id` nullable, also in schema + migration), stats
-   services (tables hosted, guests, CO2 saved), `users.host_tags`, Photos and
-   Reviews tabs, own profile with Edit / My offers / My requests (keep the
-   "Mark done" and review actions reachable). Same layout for `profile.py` and
-   `public_profile.py`. Also do the Settings restyle and reword its text that
-   names third parties.
+1. `pytest -q` (expect 183 passed), then start the app.
+2. Step 7, per the brief's Offer home / Host a meal / Give away food sections
+   (`09`-`11`). Needs `post_photos` table, `bag_description`,
+   `best_before_note` (append to schema + migration_003; `address_private`,
+   `pickup_start/end`, `meal_type` columns already exist there), missing
+   ingredients (garlic, basil, olive oil, chili, parmesan...), live allergen
+   notice, seat stepper, Accept / decline on Offer home through `services`.
+3. Then 8 (post detail), 9 (seed data), 10 (tests, screenshots, README,
+   CLAUDE.md, final summary + 60-second demo script).
 
 ## Commands
 

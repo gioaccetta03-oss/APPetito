@@ -1,69 +1,36 @@
 # -*- coding: utf-8 -*-
-"""A read-only view of another student's profile -- reached by tapping their
-name anywhere in the app (see frontend/components/user_link.py)."""
+"""Another student's profile -- reached by tapping their name anywhere in the app."""
 import streamlit as st
 
-from backend import queries, scoring
-from frontend import photos, session, style
+from backend import queries
+from frontend import navigation_history, session
 from frontend.components.header import header
-from frontend.components.impact_metrics import render_impact_metrics
 from frontend.components.post_card import card_css, offer_card
+from frontend.components.profile_view import render_profile
 from frontend.i18n import t
 
 session.require_login()
-back_page = "feed" if st.session_state.get("mode") == "seek" else "welcome"
-header(t("nav_profile"), back_to=f"frontend/pages/{back_page}.py", user=session.get_current_user(),
+viewer = session.get_current_user()
+header(t("nav_profile"), back_to=navigation_history.back_page("public_profile"), user=viewer,
        show_avatar=False, center_title=True)
 
 viewed_user_id = st.session_state.get("viewed_user_id")
 if not viewed_user_id:
     st.info("Pick a profile to view first.")
     st.stop()
+if str(viewed_user_id) == str(viewer["id"]):
+    st.switch_page("frontend/pages/profile.py")
 
-user = queries.get_user(viewed_user_id)
-if user is None:
+person = queries.get_user(viewed_user_id)
+if person is None:
     st.error("This student no longer exists.")
     st.stop()
 
-photos.render_avatar(user.get("photo_url"), width=96)
-st.title(f"\U0001f464 {user['name']}")
-rating = queries.get_user_rating(user["id"])
-st.caption(f"⭐ {rating}/5" if rating else "New user -- no reviews yet")
-if user.get("university"):
-    st.caption(user["university"])
+render_profile(viewer, person)
 
-col_lang, col_interests = st.columns(2)
-col_lang.write(f"**Languages:** {(user.get('languages') or '').replace(';', ', ') or '-'}")
-col_interests.write(f"**Interests:** {(user.get('interests') or '').replace(';', ', ') or '-'}")
-
-needed_diets = scoring.user_needed_diets(user)
-if needed_diets:
-    st.caption("Diet needs: " + ", ".join(style.DIET_LABEL[column] for column in needed_diets))
-
-if user.get("bio"):
-    st.write(user["bio"])
-
-st.divider()
-st.subheader("\U0001f30d Impact so far")
-kg, co2, euros = queries.get_user_impact(user["id"])
-render_impact_metrics(kg, co2, euros)
-
-st.divider()
-st.subheader("Open offers")
-open_posts = [post for post in queries.get_user_posts(user["id"]) if post["status"] == "open"]
-if not open_posts:
-    st.info(f"{user['name']} has no open offers right now.")
-card_css()
-for post in open_posts:
-    offer_card(session.get_current_user(), post)
-
-st.divider()
-st.subheader("Reviews")
-reviews = queries.get_user_reviews(user["id"])
-if not reviews:
-    st.info("No reviews yet.")
-for review in reviews:
-    reviewer = queries.get_user(review["reviewer_id"])
-    st.write(f"⭐ {review['rating']}/5 from {reviewer['name'] if reviewer else 'someone'}")
-    if review.get("comment"):
-        st.caption(review["comment"])
+open_posts = [post for post in queries.get_user_posts(person["id"]) if post["status"] == "open"]
+if open_posts:
+    st.subheader(t("open_offers"))
+    card_css()
+    for post in open_posts:
+        offer_card(viewer, post)
