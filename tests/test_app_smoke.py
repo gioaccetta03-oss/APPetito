@@ -27,7 +27,7 @@ def test_login_page_runs():
 def test_login_then_welcome_then_seek_reaches_feed():
     at = _app()
     at.run()
-    at.button[0].click().run()  # "Log in" -> Welcome
+    at.button(key="login_btn").click().run()  # "Log in" -> Welcome
     assert not at.exception
     assert at.session_state["user_id"] == "1"
 
@@ -39,7 +39,7 @@ def test_login_then_welcome_then_seek_reaches_feed():
 def test_login_then_welcome_then_offer_reaches_offer_form():
     at = _app()
     at.run()
-    at.button[0].click().run()  # "Log in" -> Welcome
+    at.button(key="login_btn").click().run()  # "Log in" -> Welcome
     [button for button in at.button if button.key == "btn_title_offer"][0].click().run()
     assert not at.exception
 
@@ -145,7 +145,7 @@ def test_clicking_owner_name_on_feed_card_opens_their_public_profile():
 def test_bottom_nav_shows_only_messages_and_profile_before_seek_or_offer():
     at = _app()
     at.run()
-    at.button[0].click().run()  # "Log in" -> Welcome, mode not chosen yet
+    at.button(key="login_btn").click().run()  # "Log in" -> Welcome, mode not chosen yet
     labels = {link.label for link in at.get("page_link")}
     assert labels == {"Messages", "Profile"}
 
@@ -193,3 +193,24 @@ def test_welcome_shows_two_tabs_even_after_a_mode_was_chosen():
     at = _logged_in_app()  # mode is already "seek"
     at.switch_page("frontend/pages/welcome.py").run()
     assert {link.label for link in at.get("page_link")} == {"Messages", "Profile"}
+
+
+def test_login_page_has_the_form_and_demo_notices():
+    at = _app()
+    at.run()
+    assert {"login_email", "login_password"} <= {box.key for box in at.text_input}
+    for key in ("forgot_btn", "signup_btn"):
+        at.button(key=key).click().run()
+        assert not at.exception and at.info
+        assert "user_id" not in at.session_state  # neither one signs anybody in
+
+
+def test_whatever_is_typed_as_password_is_not_kept_after_login():
+    at = _app()
+    at.run()
+    at.text_input(key="login_password").set_value("not-a-real-password").run()
+    at.button(key="login_btn").click().run()
+    assert not at.exception and at.session_state["user_id"] == "1"
+    at.switch_page("frontend/pages/messages.py").run()
+    assert "login_password" not in at.session_state
+

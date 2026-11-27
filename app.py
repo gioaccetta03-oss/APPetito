@@ -12,7 +12,7 @@ from frontend.filters import keep_filter_state
 from frontend.i18n import t
 from frontend.theme import inject_global_css
 
-st.set_page_config(page_title=t("app_name"), page_icon="\U0001f345", layout="centered")
+st.set_page_config(page_title=t("app_name"), page_icon="assets/tomato.png", layout="centered")
 
 home = st.Page("frontend/pages/home.py", title="Home", icon="\U0001f511", default=True, url_path="home")
 welcome = st.Page("frontend/pages/welcome.py", title="Welcome", icon="\U0001f345", url_path="welcome")

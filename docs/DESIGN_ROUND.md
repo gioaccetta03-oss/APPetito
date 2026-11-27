@@ -2,6 +2,9 @@
 
 ## What changed
 
+- **First page**: logo, two-colour tagline and login form (`design/mockups/00-login.png`),
+  with the new tomato also on the welcome screen and as the browser-tab icon. The form is
+  visual only: one demo account, no password check, no sign-up.
 - **Design system**: tokens in `frontend/theme.py`, SVG icons in `frontend/icons.py`,
   a phone-width column, one header (back, title, avatar, settings gear) and a
   fixed bottom bar. No sidebar: filters sit in a popover with removable chips.

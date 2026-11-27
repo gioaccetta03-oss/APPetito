@@ -6,7 +6,9 @@ ENSAI Hackathon 2026.
 
 ## What it does
 
-A single demo account logs in from a mock student e-mail and lands on **Welcome**, split in two:
+The first page has the logo and a login form. There is a single demo account: **Log in** always signs
+it in (the e-mail and password boxes are not checked or stored; "Forgot password?" and "Sign up"
+only say they aren't available yet). It lands on **Welcome**, split in two:
 **I'll set the table** (offer, red) or **Save me a seat** (seek, green). The layout is a phone
 screen, centred on a laptop, with a bottom bar: **Feed**, **Map**, **Messages**, **Profile** when
 seeking, **Messages** and **Profile** otherwise. Every screen has a header with your avatar and a

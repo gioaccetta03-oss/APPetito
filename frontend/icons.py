@@ -78,11 +78,14 @@ def tub_icon(size=48, color="#FFFFFF"):
 </svg>'''
 
 
-def tomato_icon(size=48, body="#D9473D", leaf="#4F8A3E", highlight="#F3C9C5"):
-    """The appetito logo mark."""
-    return f'''<svg width="{size}" height="{size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M20 10 L24 6 L28 10" stroke="{leaf}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<path d="M16 9 Q24 6 32 9" stroke="{leaf}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<circle cx="24" cy="26" r="14" fill="{body}"/>
-<path d="M18 16 Q14 20 15 25" stroke="{highlight}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+def tomato_icon(size=48, body="#D9473D", leaf="#4F8A3E", highlight="#F3C2B8"):
+    """The appetito logo mark: a wide tomato with an upright stem, three leaves
+    and a curved highlight (mockups 00 and 01)."""
+    return f'''<svg width="{size}" height="{size}" viewBox="259 238 262 262" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="390" cy="389" rx="116.5" ry="104" fill="{body}"/>
+<path d="M320 359C328 332 347 314 373 307" stroke="{highlight}" stroke-width="11" stroke-linecap="round"/>
+<path d="M390 248.5V296" stroke="{leaf}" stroke-width="15" stroke-linecap="round"/>
+<path d="M329 286.5C346 270 368 272 388 288V297C366 303 346 299 329 286.5Z" fill="{leaf}"/>
+<path d="M451 286.5C434 270 412 272 392 288V297C414 303 434 299 451 286.5Z" fill="{leaf}"/>
+<path d="M390 287C378 302 378 322 390 336C402 322 402 302 390 287Z" fill="{leaf}"/>
 </svg>'''
