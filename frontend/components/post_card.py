@@ -4,6 +4,7 @@ import streamlit as st
 from frontend import photos, style
 from frontend.components.diet_badges import render_diet_badges
 from frontend.components.user_link import render_user_link
+from frontend.distance import format_distance
 
 
 def render_post_card(post, distance_km=None, score=None):
@@ -29,7 +30,7 @@ def render_post_card(post, distance_km=None, score=None):
                 )
 
             if distance_km is not None:
-                st.caption(f"📍 {distance_km:.1f} km from you")
+                st.caption(f"📍 {format_distance(distance_km)} from you")
 
             render_diet_badges(post["ingredients"])
         with right:

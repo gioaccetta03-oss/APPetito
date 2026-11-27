@@ -10,11 +10,13 @@ page has run -- never from inside a page itself.
 """
 import streamlit as st
 
+from frontend.i18n import t
+
 _ALL_ITEMS = [
-    ("feed", "frontend/pages/feed.py", "📋 Feed"),
-    ("map", "frontend/pages/map.py", "🗺️ Map"),
-    ("messages", "frontend/pages/messages.py", "💬 Messages"),
-    ("profile", "frontend/pages/profile.py", "👤 Profile"),
+    ("feed", "frontend/pages/feed.py", "📋", "nav_feed"),
+    ("map", "frontend/pages/map.py", "🗺️", "nav_map"),
+    ("messages", "frontend/pages/messages.py", "💬", "nav_messages"),
+    ("profile", "frontend/pages/profile.py", "👤", "nav_profile"),
 ]
 
 # Shown even before Seek/Offer has been chosen (Welcome screen).
@@ -53,6 +55,6 @@ def render_bottom_nav(mode):
     st.markdown(_CSS, unsafe_allow_html=True)
     with st.container(key="bottom_nav"):
         columns = st.columns(len(items))
-        for column, (_, path, label) in zip(columns, items):
+        for column, (_, path, icon, label_key) in zip(columns, items):
             with column:
-                st.page_link(path, label=label)
+                st.page_link(path, label=f"{icon} {t(label_key)}")

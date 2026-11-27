@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from backend import db, queries
 from backend.models import (
-    POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
+    USERS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
     CONVERSATIONS, MESSAGES,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
@@ -239,3 +239,33 @@ def log_view(user_id, post_id, now=None):
         "post_id": post_id,
         "viewed_at": _now_str(now),
     })
+
+
+# --- settings: location + edit profile ----------------------------------------
+
+def update_user_location(user_id, location_name, lat, lng):
+    """Settings -> Location: move where the user is for distance/map purposes."""
+    rows = db.update(USERS, {"id": user_id}, {
+        "location_name": location_name, "lat": lat, "lng": lng,
+    })
+    return rows[0] if rows else None
+
+
+def update_profile(user_id, bio, interests, languages, diet_needs, allergies, photo_url=None):
+    """Settings -> Edit profile. `diet_needs` is a list of DIET_COLUMNS names
+    the user currently needs; every other diet column is cleared."""
+    from backend.models import DIET_COLUMNS
+
+    values = {
+        "bio": bio.strip(),
+        "interests": interests.strip(),
+        "languages": languages.strip(),
+        "allergies": allergies.strip(),
+    }
+    for column in DIET_COLUMNS:
+        values[column] = "1" if column in diet_needs else "0"
+    if photo_url is not None:
+        values["photo_url"] = photo_url
+
+    rows = db.update(USERS, {"id": user_id}, values)
+    return rows[0] if rows else None

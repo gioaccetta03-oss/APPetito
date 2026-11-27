@@ -88,6 +88,20 @@ def test_profile_page_runs():
     assert not at.exception
 
 
+def test_settings_page_runs():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/settings.py").run()
+    assert not at.exception
+
+
+def test_profile_gear_icon_opens_settings():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/profile.py").run()
+    [button for button in at.button if button.key == "open_settings"][0].click().run()
+    assert not at.exception
+    assert any("Settings" in title.value for title in at.title)
+
+
 def test_post_detail_page_runs_with_a_selected_post():
     at = _logged_in_app()
     at.session_state["selected_post_id"] = "2"  # owned by another user

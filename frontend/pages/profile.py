@@ -17,8 +17,13 @@ session.require_login()
 user = session.get_current_user()
 now = datetime.now()
 
-photos.render_avatar(user.get("photo_url"), width=96)
-st.title(f"👤 {user['name']}")
+col_title, col_settings = st.columns([6, 1])
+with col_title:
+    photos.render_avatar(user.get("photo_url"), width=96)
+    st.title(f"👤 {user['name']}")
+with col_settings:
+    if st.button("⚙️", key="open_settings", help="Settings"):
+        st.switch_page("frontend/pages/settings.py")
 
 if st.session_state.pop("just_published", False):
     st.success("Your post is live! 🎉")
