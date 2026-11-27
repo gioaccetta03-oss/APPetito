@@ -7,10 +7,9 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-from backend import services
 from frontend import filters, session
 from frontend.components.header import header
-from frontend.components.post_card import render_post_card
+from frontend.components.post_card import card_css, offer_card
 from frontend.i18n import t
 
 session.require_login()
@@ -34,8 +33,6 @@ st.map(pd.DataFrame(points))
 st.divider()
 if not rows:
     st.info("No posts match your filters right now. Try widening them!")
+card_css()
 for row in rows:
-    if render_post_card(row["post"], distance_km=row["distance_km"], score=row["score"]):
-        st.session_state["selected_post_id"] = row["post"]["id"]
-        services.log_view(user["id"], row["post"]["id"], now=now)
-        st.switch_page("frontend/pages/post_detail.py")
+    offer_card(user, row["post"], distance_km=row["distance_km"], score=row["score"], now=now)

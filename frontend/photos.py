@@ -20,6 +20,12 @@ def resolve(photo_url, fallback):
     return str(REPO_ROOT / photo_url)
 
 
+def is_real_photo(photo_url):
+    """An upload or a web URL -- generated placeholder art doesn't count."""
+    url = photo_url or ""
+    return url.startswith("http") or "assets/uploads/" in url
+
+
 def render_avatar(photo_url, width=48):
     st.image(resolve(photo_url, FALLBACK_AVATAR), width=width)
 

@@ -108,3 +108,19 @@ def update(table, where, values):
             row.update(values)
             changed.append(row)
     return changed
+
+
+def delete(table, where):
+    """Remove every row of `table` matching `where` (never the whole table)."""
+    if not where:
+        raise ValueError("delete() needs a filter.")
+    client = _get_client()
+    if client is not None:
+        query = client.table(table).delete()
+        for key, value in where.items():
+            query = query.eq(key, value)
+        query.execute()
+        return
+
+    rows = _load_demo_store().get(table, [])
+    rows[:] = [row for row in rows if not _matches(row, where)]

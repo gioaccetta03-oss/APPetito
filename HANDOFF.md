@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-2 done, next is step 3
+# HANDOFF — design/mockup redesign, steps 1-3 done, next is step 4
 
 A new session should read this file fully before touching anything else.
 
@@ -15,8 +15,8 @@ features/schema fields the mockups imply.
 Approved implementation order (from the user):
 1. ✅ design system + global CSS + header + bottom bar fixes + remove sidebar/filters popover + gear everywhere
 2. ✅ welcome screen (matches `02-welcome.png`, checked at 390x844 and 1440x900)
-3. ⬜ feed cards + pills + review prompt + moments + FAB  **<- next**
-4. ⬜ map with custom clickable pins + bottom card
+3. ✅ feed cards + pills + review prompt + moments + FAB
+4. ⬜ map with custom clickable pins + bottom card  **<- next**
 5. ⬜ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
 6. ⬜ profile (stats, follow, message, photos/reviews tabs)
 7. ⬜ Offer home + Host a meal + Give away food forms
@@ -119,6 +119,24 @@ PHONE_WIDTH = "440px"
 ```
 `pale_yellow` and `blue` are defined but not yet used anywhere (reserved for later steps — map user-location dot should use `blue`, per the brief).
 
+## What step 3 delivered
+
+- `pages/feed.py`: review prompt (`components/review_form.py`, also the FAB's
+  dialog), `st.pills` categories + icon-only filter popover, offer cards
+  (`components/post_card.offer_card` + `card_css()`, also used by Map and
+  public profile), Moments (`components/moment_card.py`), floating button.
+- `components/request_action.start_request()` is the one way pages send a request.
+- `frontend/timefmt.py` (translated "Tonight, 8 pm", "2 h ago"), `components/stars.py`.
+- Backend: `reviews.photos`, `review_likes` + `db.delete()`, `toggle_like`,
+  `get_pending_reviews`, `get_moments`, `meal_type`; `schema.sql` and
+  `migration_003_design.sql` created (**append later schema changes to it**).
+- Known differences: Add photos / comment appear as a popover and a text box
+  after picking stars, then a "Post review" button; stars are Streamlit's
+  outline stars; distances stay bucketed while the privacy setting is on.
+- Cards show `university` until `study_year_programme` is seeded (step 9), and
+  Moments have no photos until step 9 seeds them.
+- Tests: 98 passing (`tests/test_feed.py` new).
+
 ## Gotchas (apply to later screens)
 
 1. A button's label is in `button p`: style `font-size`/`color` there too.
@@ -143,17 +161,19 @@ PHONE_WIDTH = "440px"
 - Community impact block was removed from Welcome and not re-homed (ask user).
 - `style.APP_NAME`/`style.TAGLINE` may be dead code.
 - The demo user is still "Luca Moretti"; becomes Giulia in step 9.
-- `supabase/migration_003_design.sql` not created yet (needed from step 3 for
-  `review_likes` / review photos, then steps 6-7).
+- Filter widget values may reset when switching pages (Streamlit drops state
+  of widgets not drawn): make Feed/Map stay in sync in step 4.
 - Playwright not installed (step 10). Steps 1-2 were checked in the built-in
   browser instead; colour-blind and dark mode were not re-checked visually.
 
 ## Next actions
 
-1. `pytest -q` (expect 85 passed), then start the app.
-2. Step 3, per the brief's "Seek: Feed" section and `03-save-me-a-seat-feed.png`.
-   Needs `review_likes`, review photos and `meal_type` (or derive from
-   `event_at`): add via services + CSVs + schema + migration_003.
+1. `pytest -q` (expect 98 passed), then start the app.
+2. Step 4, per the brief's "Seek: Map" section and `04-save-me-a-seat-map.png`:
+   `streamlit-folium` with `folium.DivIcon` SVG pins, light tiles, search bar,
+   All/Meals/Food pills, bottom card for the clicked pin
+   (`last_object_clicked_tooltip`), public coordinates offset 150-300 m,
+   deterministic per post.
 
 ## Commands
 

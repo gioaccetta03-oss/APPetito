@@ -32,6 +32,8 @@ create table if not exists users (
   nut_free smallint not null default 0,
   egg_free smallint not null default 0,
   allergies text,                          -- ';'-separated, e.g. "nuts;eggs"
+  study_year_programme text,               -- e.g. "2nd year, Engineering"
+  avatar_color text,                       -- '#rrggbb' behind the initials
   created_at timestamp not null default now()
 );
 
@@ -60,6 +62,9 @@ create table if not exists posts (
   photo_url text,
   lat double precision not null,
   lng double precision not null,
+  meal_type text check (meal_type in ('lunch', 'dinner')), -- meals; null = from event time
+  pickup_start timestamp,          -- food pick-up window
+  pickup_end timestamp,
   created_at timestamp not null default now()
 );
 
@@ -102,7 +107,14 @@ create table if not exists reviews (
   reviewee_id bigint not null references users(id),
   rating smallint not null check (rating between 1 and 5),
   comment text,
-  created_at timestamp not null default now()
+  created_at timestamp not null default now(),
+  photos text                              -- ';'-separated photo URLs ("Moments")
+);
+
+create table if not exists review_likes (
+  user_id bigint not null references users(id),
+  review_id bigint not null references reviews(id) on delete cascade,
+  primary key (user_id, review_id)
 );
 
 -- Replaces the old swipe-card log: one row each time a user opens a post's

@@ -28,6 +28,8 @@ COLORS = {
 COLORBLIND_COLORS = {
     "tomato": "#E69F00",  # orange, replaces red (Offer/food)
     "leaf": "#0072B2",    # blue, replaces green (Seek/meals)
+    "pale_green": "#DDEBF5",
+    "pale_red": "#FBEFD5",
 }
 
 # Used for avatar circles (users.avatar_color), cycling if more are needed.

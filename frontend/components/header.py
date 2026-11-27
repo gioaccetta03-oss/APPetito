@@ -29,7 +29,7 @@ def _css(user, mode, on_dark):
     photo_css, avatar_ink = "", "#FFFFFF"
     photo_url = (user or {}).get("photo_url") or ""
     # generated placeholders are not "real photos" -- see avatar.py
-    if photo_url.startswith("http") or "assets/uploads/" in photo_url:
+    if photos.is_real_photo(photo_url):
         src = photos.image_src(photo_url, photos.FALLBACK_AVATAR)
         photo_css = f'background-image: url("{src}") !important; background-size: cover !important;'
         avatar_ink = "transparent"

@@ -113,6 +113,9 @@ it only adds what's new (user columns, `conversations`/`messages`, `posts.photo_
 `ingredients.co2_source`) and never touches existing rows. Still create the `photos` Storage
 bucket (step 3 above) for uploads to work.
 
+**Then, for the design round,** also run `supabase/migration_003_design.sql` (new profile and
+post columns, review photos and likes). It only adds things and is safe to run twice.
+
 From then on, `streamlit run app.py` talks to Supabase instead of the CSVs.
 
 ## Deploy on Streamlit Community Cloud

@@ -8,10 +8,11 @@ from datetime import datetime
 
 import streamlit as st
 
-from backend import demo_bot, queries, scoring, services
+from backend import queries, scoring
 from frontend import photos, session, style
 from frontend.components.diet_badges import render_diet_badges
 from frontend.components.header import header
+from frontend.components.request_action import start_request
 from frontend.components.score_breakdown import render_score_breakdown
 from frontend.components.user_link import render_user_link
 from frontend.i18n import t
@@ -74,12 +75,4 @@ else:
     can_request = post["status"] == "open" and int(meal["seats_left"]) > 0 and not is_own_post
 
 if st.button("\U0001f64b Request", disabled=not can_request, type="primary"):
-    try:
-        match, conversation = services.request_item(post_id, user["id"], now=now)
-        # The owner is always an NPC here (you can't request your own post),
-        # so the demo bot plays their side -- see backend/demo_bot.py.
-        demo_bot.schedule_reply(match["id"], conversation["id"], now=now)
-        st.session_state["selected_conversation_id"] = conversation["id"]
-        st.switch_page("frontend/pages/conversation.py")
-    except services.ServiceError as error:
-        st.error(str(error))
+    start_request(post_id, user["id"], now)

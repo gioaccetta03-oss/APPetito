@@ -54,8 +54,9 @@ Guidance for anyone (human or AI) working in this repo during the hackathon.
   chat IS contacting the person -- never add a separate e-mail/contact display anywhere.
   `accept_request()`/`decline_request()`/`mark_done()` always post a system message
   (`send_message(conversation_id, sender_id=None, ...)`); when a post becomes fully matched, every
-  other pending request on it is auto-declined with its own system message. Pages never call
-  `services.request_item`/`accept_request`/etc. from anywhere but `post_detail.py`/`conversation.py`.
+  other pending request on it is auto-declined with its own system message. A new request is only
+  sent through `frontend/components/request_action.start_request()` (Feed card button and post
+  detail); accept/decline/done are called only from `conversation.py` (and Offer home).
 - `backend/demo_bot.py` is the **only** module allowed to act as someone other than the logged-in
   user (it plays the NPC owner's side when the demo account is the seeker). Its state lives in
   `st.session_state`, not the database, and it's always possible to disable

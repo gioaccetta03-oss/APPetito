@@ -10,18 +10,20 @@ from datetime import timedelta
 import streamlit as st
 
 from backend import queries, scoring
+from frontend.i18n import t
 
 EXPIRY_WINDOWS = {"6h": 6, "12h": 12, "24h": 24, "48h": 48, "Any": None}
 MEAL_DATE_CHOICES = ["Any day", "Today", "Tomorrow", "This week", "Pick a date"]
 
 
-def render_filters(default_kind):
+def render_filters(default_kind, compact=False):
     """The category pill row no longer lives here (see feed.py) -- this is
     just the "Filters" popover: distance, price, diet, timing and sort.
     `default_kind` still picks which timing controls show (food vs meal)."""
     kind = default_kind
 
-    with st.popover("\U0001f39b️ Filters", use_container_width=False):
+    label = ":material/tune:" if compact else f":material/tune: {t('filters')}"
+    with st.popover(label, help=t("filters")):
         max_distance_km = st.slider("Max distance (km)", 0.5, 20.0, 10.0, key="filter_max_distance")
         max_price = st.slider("Max price (EUR)", 0.0, 20.0, 20.0, key="filter_max_price")
         only_compatible = st.checkbox("Only compatible with my diet", value=True, key="filter_only_compatible")
@@ -51,9 +53,7 @@ def render_filters(default_kind):
             st.session_state["filter_sort_by"] = "Best match"  # the kind/pill changed under it
         sort_by = st.selectbox("Sort by", sort_options, key="filter_sort_by")
 
-    _render_active_chips(max_distance_km, max_price, only_compatible)
-
-    return {
+    values = {
         "kind": kind,
         "max_distance_km": max_distance_km,
         "max_price": max_price,
@@ -64,10 +64,15 @@ def render_filters(default_kind):
         "meal_picked_date": meal_picked_date,
         "meal_time_range": meal_time_range,
     }
+    if not compact:
+        render_active_chips(values)
+    return values
 
 
-def _render_active_chips(max_distance_km, max_price, only_compatible):
+def render_active_chips(values):
     """Small removable chips for filters that aren't at their wide-open default."""
+    max_distance_km, max_price = values["max_distance_km"], values["max_price"]
+    only_compatible = values["only_compatible"]
     chips = []
     if only_compatible:
         chips.append(("Diet-compatible only", "filter_only_compatible", False))
@@ -77,12 +82,14 @@ def _render_active_chips(max_distance_km, max_price, only_compatible):
         chips.append((f"< {max_price:.0f} EUR", "filter_max_price", 20.0))
     if not chips:
         return
-    columns = st.columns(len(chips))
-    for column, (label, key, reset_value) in zip(columns, chips):
-        with column:
-            if st.button(f"{label} ✕", key=f"chip_{key}"):
-                st.session_state[key] = reset_value
-                st.rerun()
+    with st.container(key="filter_chips", horizontal=True, gap="small"):
+        for label, key, reset_value in chips:
+            # a callback: widget state may only be set before its widget is drawn
+            st.button(f"{label} \u2715", key=f"chip_{key}", on_click=_reset_filter, args=(key, reset_value))
+
+
+def _reset_filter(key, value):
+    st.session_state[key] = value
 
 
 def _passes_food_time_filter(post, filter_values, now):

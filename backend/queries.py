@@ -5,8 +5,8 @@ from datetime import datetime
 from backend import db, impact
 from backend.models import (
     USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
-    CONVERSATIONS, MESSAGES,
-    KIND_FOOD, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES,
+    KIND_FOOD, KIND_MEAL, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
 )
 
 TS_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -221,3 +221,62 @@ def get_user_impact(user_id):
             weights.append(pair[0])
             ingredient_lists.append(pair[1])
     return impact.total_impact(weights, ingredient_lists)
+
+
+# --- reviews waiting to be written, and "moments" -----------------------------
+
+def meal_type(post_detail):
+    """"lunch" or "dinner": the stored value, else read off the meal's hour."""
+    stored = post_detail.get("meal_type")
+    if stored in ("lunch", "dinner"):
+        return stored
+    return "lunch" if post_detail["event_at"].hour < 16 else "dinner"
+
+
+def review_photos(review):
+    return [url for url in str(review.get("photos") or "").split(";") if url]
+
+
+def get_pending_reviews(user_id, now=None):
+    """The user's completed, not yet reviewed matches (as guest / receiver),
+    most recent first. Completed = marked done, or an accepted meal whose
+    time has passed."""
+    now = now or datetime.now()
+    pending = []
+    for match in get_matches_requested_by(user_id):
+        if match["status"] not in (MATCH_ACCEPTED, MATCH_DONE):
+            continue
+        if get_review_for_match(match["id"], user_id):
+            continue
+        post = get_post_detail(match["post_id"])
+        if post is None or post.get("owner") is None:
+            continue
+        if match["status"] == MATCH_ACCEPTED:
+            if post["kind"] != KIND_MEAL or not post.get("event_at") or post["event_at"] > now:
+                continue
+        happened_at = post.get("event_at") or parse_ts(match.get("responded_at") or match["requested_at"])
+        pending.append({"match": match, "post": post, "owner": post["owner"], "happened_at": happened_at})
+    return sorted(pending, key=lambda item: item["happened_at"], reverse=True)
+
+
+def get_moments(viewer_id, limit=20):
+    """Reviews that say something (a comment or photos), newest first."""
+    reviews = [r for r in db.get(REVIEWS) if str(r.get("comment") or "").strip() or review_photos(r)]
+    reviews.sort(key=lambda r: parse_ts(r["created_at"]), reverse=True)
+    likes = db.get(REVIEW_LIKES)
+
+    moments = []
+    for review in reviews[:limit]:
+        match = get_match(review["match_id"])
+        post = get_post_detail(match["post_id"]) if match else None
+        reviewer = get_user(review["reviewer_id"])
+        if post is None or reviewer is None:
+            continue
+        mine = [like for like in likes if str(like["review_id"]) == str(review["id"])]
+        moments.append({
+            "review": review, "match": match, "post": post, "reviewer": reviewer,
+            "host": post["owner"], "photos": review_photos(review),
+            "created_at": parse_ts(review["created_at"]), "like_count": len(mine),
+            "liked": any(str(like["user_id"]) == str(viewer_id) for like in mine),
+        })
+    return moments

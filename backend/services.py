@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from backend import db, queries
 from backend.models import (
     USERS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS, VIEWS,
-    CONVERSATIONS, MESSAGES,
+    CONVERSATIONS, MESSAGES, REVIEW_LIKES,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
 )
@@ -151,9 +151,13 @@ def mark_done(match_id, now=None):
     return rows[0] if rows else None
 
 
-def leave_review(match_id, reviewer_id, reviewee_id, rating, comment, now=None):
+def leave_review(match_id, reviewer_id, reviewee_id, rating, comment, now=None, photo_urls=None):
+    """One review per reviewer and match. A review with a comment or photos
+    also shows up in the Feed as a "Moment"."""
     if not (1 <= int(rating) <= 5):
         raise ServiceError("Rating must be between 1 and 5.")
+    if queries.get_review_for_match(match_id, reviewer_id):
+        raise ServiceError("You already reviewed this one.")
     return db.insert(REVIEWS, {
         "match_id": match_id,
         "reviewer_id": reviewer_id,
@@ -161,7 +165,18 @@ def leave_review(match_id, reviewer_id, reviewee_id, rating, comment, now=None):
         "rating": rating,
         "comment": comment,
         "created_at": _now_str(now),
+        "photos": ";".join(photo_urls or []),
     })
+
+
+def toggle_like(user_id, review_id):
+    """Like or un-like a review. Returns True if it is liked afterwards."""
+    key = {"user_id": user_id, "review_id": review_id}
+    if db.get(REVIEW_LIKES, key):
+        db.delete(REVIEW_LIKES, key)
+        return False
+    db.insert(REVIEW_LIKES, key)
+    return True
 
 
 # --- chat --------------------------------------------------------------------

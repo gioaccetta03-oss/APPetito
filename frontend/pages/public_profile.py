@@ -7,7 +7,7 @@ from backend import queries, scoring
 from frontend import photos, session, style
 from frontend.components.header import header
 from frontend.components.impact_metrics import render_impact_metrics
-from frontend.components.post_card import render_post_card
+from frontend.components.post_card import card_css, offer_card
 from frontend.i18n import t
 
 session.require_login()
@@ -53,10 +53,9 @@ st.subheader("Open offers")
 open_posts = [post for post in queries.get_user_posts(user["id"]) if post["status"] == "open"]
 if not open_posts:
     st.info(f"{user['name']} has no open offers right now.")
+card_css()
 for post in open_posts:
-    if render_post_card(post, distance_km=None, score=None):
-        st.session_state["selected_post_id"] = post["id"]
-        st.switch_page("frontend/pages/post_detail.py")
+    offer_card(session.get_current_user(), post)
 
 st.divider()
 st.subheader("Reviews")

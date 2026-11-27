@@ -24,13 +24,13 @@ def avatar_html(user, size=40):
         src = photos.image_src(photo_url, photos.FALLBACK_AVATAR)
         # the generated placeholder avatars are still just initials-on-colour,
         # so only treat a REAL upload/URL as a "photo" worth showing full-bleed
-        if photo_url.startswith("http") or "assets/uploads/" in photo_url:
+        if photos.is_real_photo(photo_url):
             return (
                 f'<img src="{src}" style="width:{size}px;height:{size}px;border-radius:50%;'
                 f'object-fit:cover;display:block;" />'
             )
 
-    initials = "".join(part[0].upper() for part in (user.get("name") or "?").split()[:2]) or "?"
+    initials = (user.get("name") or "?")[:1].upper()
     color = avatar_color_for(user)
     font_size = round(size * 0.42)
     return (
