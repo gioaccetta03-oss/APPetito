@@ -30,7 +30,7 @@ def test_login_then_welcome_then_seek_reaches_feed():
     assert not at.exception
     assert at.session_state["user_id"] == "1"
 
-    [button for button in at.button if button.label == "Seek"][0].click().run()
+    [button for button in at.button if button.key == "btn_title_seek"][0].click().run()
     assert not at.exception
     assert at.session_state["mode"] == "seek"
 
@@ -39,7 +39,7 @@ def test_login_then_welcome_then_offer_reaches_offer_form():
     at = _app()
     at.run()
     at.button[0].click().run()  # "Log in" -> Welcome
-    [button for button in at.button if button.label == "Offer"][0].click().run()
+    [button for button in at.button if button.key == "btn_title_offer"][0].click().run()
     assert not at.exception
 
 

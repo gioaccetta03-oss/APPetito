@@ -9,7 +9,7 @@ from frontend import session
 from frontend.i18n import t
 
 st.title(t("app_name"))
-st.caption(t("tagline"))
+st.caption(t("logo_tagline"))
 
 if session.get_current_user_id() is not None:
     st.switch_page("frontend/pages/welcome.py")

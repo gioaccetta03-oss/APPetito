@@ -2,6 +2,32 @@
 
 Guidance for anyone (human or AI) working in this repo during the hackathon.
 
+## Styling rules (design-system redesign, see HANDOFF.md for status)
+
+- Design tokens (colours, fonts, radii) live in `frontend/theme.py`; call
+  `inject_global_css()` once per page (from `app.py`, after the page runs).
+  Never hardcode a colour/font elsewhere.
+- Style a specific element with `st.container(key="some_name")` (or a
+  widget's own `key=`), then target `.st-key-some_name` in CSS -- never rely
+  on Streamlit's auto-generated class names.
+- **A button's label text lives in a nested `button p`, not on the
+  `<button>` itself.** Setting `font-size`/`color` on the button alone will
+  not reliably reach the label -- always add a second selector for
+  `button p` too (confirmed: Streamlit's own stylesheet sets the `p`'s
+  font-size directly, overriding inheritance).
+- `st.session_state["mode"]` is `"seek"` | `"offer"` | unset -- not a bare
+  boolean. Feed/Map require `mode == "seek"`; the bottom nav shows 4 tabs
+  (green) for `"seek"`, 2 tabs (red if `"offer"`, muted otherwise) for
+  anything else.
+- `app.py` keeps `current_page = st.navigation([...])` (don't inline
+  `.run()`) so `current_page.url_path` can tell `bottom_nav.py` which tab is
+  actually active -- never guess the current page another way.
+- Never use a raw HTML `<a href="?...">` for in-app navigation (it reloads
+  the session and logs the user out) -- use `st.button`/`st.page_link`/
+  `st.switch_page`.
+- `streamlit` is pinned to an exact version in `requirements.txt` (not
+  `>=`) because the chrome-hiding CSS selectors are version-sensitive.
+
 ## Architecture rules
 
 - `frontend/` may import from `backend/`. `backend/` never imports from `frontend/`.
