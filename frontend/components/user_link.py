@@ -6,10 +6,10 @@ post detail, chat, Messages, reviews.
 import streamlit as st
 
 from backend import queries
-from frontend import photos
+from frontend.components.avatar import avatar_html
 
 
-def render_user_link(user, context, show_rating=True, avatar_width=32):
+def render_user_link(user, context, show_rating=True, avatar_size=32):
     """`context` just has to be unique per place this is called from on a
     page (e.g. "card_12", "chat_header"), so button keys never collide."""
     if user is None:
@@ -23,7 +23,7 @@ def render_user_link(user, context, show_rating=True, avatar_width=32):
 
     col_avatar, col_button = st.columns([1, 6], vertical_alignment="center")
     with col_avatar:
-        photos.render_avatar(user.get("photo_url"), width=avatar_width)
+        st.markdown(avatar_html(user, size=avatar_size), unsafe_allow_html=True)
     with col_button:
         if st.button(label, key=f"user_link_{context}_{user['id']}"):
             st.session_state["viewed_user_id"] = user["id"]

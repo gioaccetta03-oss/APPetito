@@ -32,7 +32,7 @@ def test_login_then_welcome_then_seek_reaches_feed():
 
     [button for button in at.button if button.label == "Seek"][0].click().run()
     assert not at.exception
-    assert at.session_state["mode"] == "active"
+    assert at.session_state["mode"] == "seek"
 
 
 def test_login_then_welcome_then_offer_reaches_offer_form():
@@ -47,7 +47,7 @@ def _logged_in_app():
     at = _app()
     at.run()
     at.session_state["user_id"] = "1"
-    at.session_state["mode"] = "active"
+    at.session_state["mode"] = "seek"
     return at
 
 
@@ -99,7 +99,7 @@ def test_profile_gear_icon_opens_settings():
     at.switch_page("frontend/pages/profile.py").run()
     [button for button in at.button if button.key == "open_settings"][0].click().run()
     assert not at.exception
-    assert any("Settings" in title.value for title in at.title)
+    assert any("Settings" in md.value for md in at.markdown)
 
 
 def test_post_detail_page_runs_with_a_selected_post():

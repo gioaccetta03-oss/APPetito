@@ -16,13 +16,12 @@ MEAL_DATE_CHOICES = ["Any day", "Today", "Tomorrow", "This week", "Pick a date"]
 
 
 def render_filters(default_kind):
-    with st.sidebar:
-        st.subheader("Filters")
-        kind_label = st.radio("Type", ["Food", "Meal"], horizontal=True,
-                               index=0 if default_kind == "food" else 1,
-                               key="filter_kind_label")
-        kind = "food" if kind_label == "Food" else "meal"
+    """The category pill row no longer lives here (see feed.py) -- this is
+    just the "Filters" popover: distance, price, diet, timing and sort.
+    `default_kind` still picks which timing controls show (food vs meal)."""
+    kind = default_kind
 
+    with st.popover("\U0001f39b️ Filters", use_container_width=False):
         max_distance_km = st.slider("Max distance (km)", 0.5, 20.0, 10.0, key="filter_max_distance")
         max_price = st.slider("Max price (EUR)", 0.0, 20.0, 20.0, key="filter_max_price")
         only_compatible = st.checkbox("Only compatible with my diet", value=True, key="filter_only_compatible")
@@ -36,15 +35,23 @@ def render_filters(default_kind):
             expiry_label = st.selectbox("Expires within", list(EXPIRY_WINDOWS), index=4,
                                          key="filter_expiry_window")
             expiry_hours = EXPIRY_WINDOWS[expiry_label]
-        else:
+        elif kind == "meal":
             meal_date_choice = st.selectbox("When", MEAL_DATE_CHOICES, key="filter_meal_date")
             if meal_date_choice == "Pick a date":
                 meal_picked_date = st.date_input("Date", key="filter_meal_picked_date")
             meal_time_range = st.slider("Time of day", 11, 23, (11, 23), key="filter_meal_time_range",
                                          format="%d:00")
 
-        sort_label = "Most urgent" if kind == "food" else "Soonest"
-        sort_by = st.selectbox("Sort by", ["Best match", sort_label, "Closest"], key="filter_sort_by")
+        sort_options = ["Best match", "Closest"]
+        if kind == "food":
+            sort_options.insert(1, "Most urgent")
+        elif kind == "meal":
+            sort_options.insert(1, "Soonest")
+        if st.session_state.get("filter_sort_by") not in sort_options:
+            st.session_state["filter_sort_by"] = "Best match"  # the kind/pill changed under it
+        sort_by = st.selectbox("Sort by", sort_options, key="filter_sort_by")
+
+    _render_active_chips(max_distance_km, max_price, only_compatible)
 
     return {
         "kind": kind,
@@ -57,6 +64,25 @@ def render_filters(default_kind):
         "meal_picked_date": meal_picked_date,
         "meal_time_range": meal_time_range,
     }
+
+
+def _render_active_chips(max_distance_km, max_price, only_compatible):
+    """Small removable chips for filters that aren't at their wide-open default."""
+    chips = []
+    if only_compatible:
+        chips.append(("Diet-compatible only", "filter_only_compatible", False))
+    if max_distance_km < 10.0:
+        chips.append((f"< {max_distance_km:.1f} km", "filter_max_distance", 10.0))
+    if max_price < 20.0:
+        chips.append((f"< {max_price:.0f} EUR", "filter_max_price", 20.0))
+    if not chips:
+        return
+    columns = st.columns(len(chips))
+    for column, (label, key, reset_value) in zip(columns, chips):
+        with column:
+            if st.button(f"{label} ✕", key=f"chip_{key}"):
+                st.session_state[key] = reset_value
+                st.rerun()
 
 
 def _passes_food_time_filter(post, filter_values, now):
@@ -90,8 +116,11 @@ def _passes_meal_time_filter(post, filter_values, now):
 
 
 def compute_rows(user, filter_values, now):
-    """Open posts (excluding the user's own), filtered and sorted per `filter_values`."""
-    posts = queries.get_feed(kind=filter_values["kind"], status="open", exclude_user_id=user["id"])
+    """Open posts (excluding the user's own), filtered and sorted per `filter_values`.
+    `filter_values["kind"]` of "both" (the "For you" pill) includes food and meals."""
+    kind = filter_values["kind"]
+    posts = queries.get_feed(kind=None if kind == "both" else kind, status="open",
+                              exclude_user_id=user["id"])
     community_mean_rating = queries.get_community_mean_rating()
 
     rows = []

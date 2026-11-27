@@ -6,29 +6,37 @@ Navigation is a hand-built bottom bar (mobile-app style), not Streamlit's own
 sidebar nav -- see frontend/components/bottom_nav.py."""
 import streamlit as st
 
-from frontend import session, style, theming
+from frontend import session
 from frontend.components.bottom_nav import render_bottom_nav
+from frontend.i18n import t
+from frontend.theme import inject_global_css
 
-st.set_page_config(page_title=style.APP_NAME, page_icon="🍲", layout="wide")
+st.set_page_config(page_title=t("app_name"), page_icon="\U0001f345", layout="centered")
 
-home = st.Page("frontend/pages/home.py", title="Home", icon="🔑", default=True)
-welcome = st.Page("frontend/pages/welcome.py", title="Welcome", icon="🍲")
-feed = st.Page("frontend/pages/feed.py", title="Feed", icon="📋")
-map_page = st.Page("frontend/pages/map.py", title="Map", icon="🗺️")
-messages = st.Page("frontend/pages/messages.py", title="Messages", icon="💬")
-profile = st.Page("frontend/pages/profile.py", title="Profile", icon="👤")
-post_detail = st.Page("frontend/pages/post_detail.py", title="Post", icon="📄")
-offer = st.Page("frontend/pages/offer.py", title="Offer", icon="🎁")
-conversation = st.Page("frontend/pages/conversation.py", title="Chat", icon="💬")
-public_profile = st.Page("frontend/pages/public_profile.py", title="Student", icon="👤")
-settings = st.Page("frontend/pages/settings.py", title="Settings", icon="⚙️")
+home = st.Page("frontend/pages/home.py", title="Home", icon="\U0001f511", default=True, url_path="home")
+welcome = st.Page("frontend/pages/welcome.py", title="Welcome", icon="\U0001f345", url_path="welcome")
+feed = st.Page("frontend/pages/feed.py", title="Feed", icon="\U0001f4cb", url_path="feed")
+map_page = st.Page("frontend/pages/map.py", title="Map", icon="\U0001f5fa️", url_path="map")
+messages = st.Page("frontend/pages/messages.py", title="Messages", icon="\U0001f4ac", url_path="messages")
+profile = st.Page("frontend/pages/profile.py", title="Profile", icon="\U0001f464", url_path="profile")
+post_detail = st.Page("frontend/pages/post_detail.py", title="Post", icon="\U0001f4c4", url_path="post_detail")
+offer = st.Page("frontend/pages/offer.py", title="Offer", icon="\U0001f381", url_path="offer")
+conversation = st.Page("frontend/pages/conversation.py", title="Chat", icon="\U0001f4ac", url_path="conversation")
+public_profile = st.Page("frontend/pages/public_profile.py", title="Student", icon="\U0001f464",
+                          url_path="public_profile")
+settings = st.Page("frontend/pages/settings.py", title="Settings", icon="⚙️", url_path="settings")
 
-st.navigation(
+current_page = st.navigation(
     [home, welcome, feed, map_page, messages, profile, post_detail, offer,
      conversation, public_profile, settings],
     position="hidden",
-).run()
+)
+current_page.run()
 
-theming.render_theme_css()
+inject_global_css()
 if session.get_current_user_id() is not None:
-    render_bottom_nav(st.session_state.get("mode"))
+    render_bottom_nav(
+        st.session_state.get("mode"),
+        current_page.url_path,
+        user_id=session.get_current_user_id(),
+    )

@@ -25,7 +25,7 @@ with col_seek:
     seek_kind = st.radio("Seek what?", [t("food"), t("meal")], horizontal=True,
                           key="welcome_seek_kind", label_visibility="collapsed")
     if st.button(t("welcome_seek_title"), type="primary", use_container_width=True):
-        st.session_state["mode"] = "active"
+        st.session_state["mode"] = "seek"
         st.session_state["preferred_kind"] = "food" if seek_kind == t("food") else "meal"
         st.switch_page("frontend/pages/feed.py")
 
@@ -35,7 +35,7 @@ with col_offer:
     offer_kind = st.radio("Offer what?", [t("food"), t("meal")], horizontal=True,
                            key="welcome_offer_kind", label_visibility="collapsed")
     if st.button(t("welcome_offer_title"), type="primary", use_container_width=True):
-        st.session_state["mode"] = "active"
+        st.session_state["mode"] = "offer"
         st.session_state["preferred_kind"] = "food" if offer_kind == t("food") else "meal"
         st.switch_page("frontend/pages/offer.py")
 

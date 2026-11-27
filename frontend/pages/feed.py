@@ -9,7 +9,7 @@ from frontend import filters, session
 from frontend.components.post_card import render_post_card
 
 session.require_login()
-if st.session_state.get("mode") != "active":
+if st.session_state.get("mode") != "seek":
     st.info("Choose Seek or Offer from Welcome first.")
     st.page_link("frontend/pages/welcome.py", label="🍲 Go to Welcome")
     st.stop()

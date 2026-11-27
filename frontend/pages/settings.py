@@ -9,15 +9,13 @@ import streamlit as st
 from backend import db, demo_bot, photos, queries, services
 from backend.models import DIET_COLUMNS, USERS
 from frontend import session, style
+from frontend.components.header import header
 from frontend.i18n import LANGUAGE_LABELS, t
 
 session.require_login()
 user = session.get_current_user()
 
-if st.button(f"← {t('back')}"):
-    st.switch_page("frontend/pages/profile.py")
-
-st.title(f"⚙️ {t('settings')}")
+header(f"⚙️ {t('settings')}", back_to="frontend/pages/profile.py", show_settings=False)
 
 st.subheader("Theme")
 st.toggle("Colour-blind friendly palette (Okabe-Ito: blue/orange)", key="colorblind_theme")
