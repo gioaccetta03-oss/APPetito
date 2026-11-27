@@ -37,6 +37,7 @@ STRINGS = {
         "mark_done": "Mark as done",
         "post_it": "Post it!",
         "settings": "Settings",
+        "post_detail_title": "Offer details",
     },
     "fr": {
         "app_name": "APPetito",
@@ -66,6 +67,7 @@ STRINGS = {
         "mark_done": "Marquer comme termine",
         "post_it": "Publier !",
         "settings": "Parametres",
+        "post_detail_title": "Details de l'offre",
     },
     "it": {
         "app_name": "APPetito",
@@ -95,6 +97,7 @@ STRINGS = {
         "mark_done": "Segna come fatto",
         "post_it": "Pubblica!",
         "settings": "Impostazioni",
+        "post_detail_title": "Dettagli dell'offerta",
     },
 }
 

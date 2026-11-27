@@ -11,12 +11,16 @@ import streamlit as st
 from backend import demo_bot, queries, scoring, services
 from frontend import photos, session, style
 from frontend.components.diet_badges import render_diet_badges
+from frontend.components.header import header
 from frontend.components.score_breakdown import render_score_breakdown
 from frontend.components.user_link import render_user_link
+from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
 now = datetime.now()
+back_page = "feed" if st.session_state.get("mode") == "seek" else "welcome"
+header(t("post_detail_title"), back_to=f"frontend/pages/{back_page}.py", user=user)
 
 post_id = st.session_state.get("selected_post_id")
 if not post_id:

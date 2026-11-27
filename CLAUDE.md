@@ -5,7 +5,16 @@ Guidance for anyone (human or AI) working in this repo during the hackathon.
 ## Styling rules (design-system redesign, see HANDOFF.md for status)
 
 - Design tokens (colours, fonts, radii) live in `frontend/theme.py`; call
-  `inject_global_css()` once per page (from `app.py`, after the page runs).
+  `inject_global_css()` once per run, from `app.py`, **before** the page
+  runs (as is `render_bottom_nav`), so a page ending in `st.stop()` keeps its
+  styling and bar.
+- Every page calls `frontend/components/header.header(...)` once; it provides
+  back, title, avatar (-> own profile) and the settings gear.
+- A keyed container sits inside an unnamed layout wrapper: to size it in a
+  flex row, target `parent > div:has(> .st-key-name)` too.
+- Columns are forced not to wrap, so a real phone looks like the desktop demo.
+- After editing a module under `frontend/`, restart `streamlit run` before
+  judging the result -- imported modules can stay cached.
   Never hardcode a colour/font elsewhere.
 - Style a specific element with `st.container(key="some_name")` (or a
   widget's own `key=`), then target `.st-key-some_name` in CSS -- never rely
@@ -57,7 +66,7 @@ Guidance for anyone (human or AI) working in this repo during the hackathon.
   `frontend/i18n.STRINGS`, even if French/Italian just repeat the English for now. Don't invent a
   parallel ad-hoc translation mechanism elsewhere.
 - Never show information with colour alone (urgency, status, map markers): pair it with an icon
-  or text, so `frontend/theming.py`'s colour-blind palette toggle never hides anything.
+  or text, so `frontend/theme.py`'s colour-blind palette toggle never hides anything.
 
 ## Data conventions
 

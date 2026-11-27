@@ -9,9 +9,10 @@ Feed/Map.
 import streamlit as st
 
 from frontend import session
+from frontend.components.header import header
 from frontend.i18n import t
 from frontend.icons import tomato_icon
-from frontend.theme import active_colors
+from frontend.theme import FONT_DISPLAY, active_colors
 
 session.require_login()
 user = session.get_current_user()
@@ -20,61 +21,48 @@ colors = active_colors()
 st.markdown(
     f"""
     <style>
-    .st-key-welcome_offer_half, .st-key-welcome_offer_half > div,
-    .st-key-welcome_seek_half, .st-key-welcome_seek_half > div {{
-        box-shadow: none !important;
-        border: none !important;
+    /* full-bleed: this screen owns the whole phone column down to the bar */
+    .stApp .block-container {{ padding: 0 0 3.1rem 0 !important; }}
+    .stApp [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {{ gap: 0 !important; }}
+    .st-key-welcome_offer_half, .st-key-welcome_seek_half {{
+        min-height: max(20rem, calc(50dvh - 1.55rem)); flex: 0 0 auto !important;
+        padding: 1.4rem 1.8rem; gap: 0.6rem !important; flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
     }}
-    .st-key-welcome_offer_half, .st-key-welcome_offer_half > div {{
-        background: {colors['tomato']} !important;
-        border-radius: 0 !important;
-        margin: -1rem -1rem 0 -1rem;
-        padding: 1.5rem 1.5rem 3rem 1.5rem;
-    }}
-    .st-key-welcome_seek_half, .st-key-welcome_seek_half > div {{
-        background: {colors['leaf']} !important;
-        border-radius: 0 0 {24}px {24}px !important;
-        margin: 0 -1rem -1rem -1rem;
-        padding: 2.5rem 1.5rem 2.5rem 1.5rem;
-    }}
-    .st-key-welcome_offer_half *, .st-key-welcome_seek_half * {{
-        color: white !important;
-    }}
+    .st-key-welcome_offer_half {{ background: {colors['tomato']}; }}
+    .st-key-welcome_seek_half {{ background: {colors['leaf']}; justify-content: center !important; }}
+    .st-key-welcome_offer_half *, .st-key-welcome_seek_half * {{ color: white !important; }}
+    .st-key-welcome_offer_half > div:has(> .st-key-welcome_offer_spacer) {{ flex: 1 1 0 !important; }}
+    .st-key-welcome_offer_bottom {{ padding-bottom: 2.6rem; gap: 0.6rem !important; flex: 0 0 auto !important; }}
     .st-key-welcome_arrow_offer button, .st-key-welcome_arrow_seek button {{
-        background: rgba(255,255,255,0.25) !important;
-        border: none !important;
-        border-radius: 999px !important;
-        width: 3.2rem !important;
-        height: 3.2rem !important;
-        box-shadow: none !important;
+        background: rgba(255,255,255,0.18) !important;
+        border: none !important; border-radius: 999px !important;
+        width: 3.6rem !important; height: 3.6rem !important; box-shadow: none !important;
     }}
     .st-key-welcome_arrow_offer button p, .st-key-welcome_arrow_seek button p {{
-        font-size: 1.3rem !important;
-        color: white !important;
+        font-size: 1.7rem !important; line-height: 1;
     }}
+    .st-key-welcome_arrow_seek {{ align-items: flex-end !important; }}
+    .st-key-welcome_arrow_seek [data-testid="stElementContainer"] {{ width: auto !important; }}
     .st-key-welcome_title_offer button, .st-key-welcome_title_seek button {{
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        width: 100% !important;
-        display: flex !important;
+        background: transparent !important; border: none !important; padding: 0 !important;
+        box-shadow: none !important; min-height: 0 !important;
     }}
     .st-key-welcome_title_offer button p, .st-key-welcome_title_seek button p {{
-        font-family: 'Fredoka', sans-serif !important;
-        font-weight: 700 !important;
-        font-size: 2rem !important;
-        color: white !important;
+        font-family: {FONT_DISPLAY} !important; font-weight: 700 !important;
+        font-size: clamp(1.7rem, 8.4vw, 2.15rem) !important; line-height: 1.15;
+    }}
+    .st-key-welcome_title_offer button, .st-key-welcome_title_offer button > div {{
+        justify-content: flex-start !important; text-align: left !important;
     }}
     .st-key-welcome_title_seek button, .st-key-welcome_title_seek button > div {{
-        justify-content: flex-end !important;
+        justify-content: flex-end !important; text-align: right !important;
     }}
-    .st-key-welcome_title_offer, .st-key-welcome_title_seek {{
-        width: 100% !important;
-        display: block !important;
-    }}
-    .st-key-welcome_title_offer > div, .st-key-welcome_title_seek > div {{
-        width: 100% !important;
+    .welcome-tomato-slot {{ height: 0; position: relative; z-index: 5; text-align: center; }}
+    .welcome-tomato {{
+        position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+        width: 6.2rem; height: 6.2rem; border-radius: 38%; background: {colors['cream']};
+        display: flex; align-items: center; justify-content: center;
     }}
     </style>
     """,
@@ -82,36 +70,27 @@ st.markdown(
 )
 
 with st.container(key="welcome_offer_half"):
-    st.markdown(
-        "<div style=\"font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.2rem;\">"
-        f"{t('app_name').lower()}</div>",
-        unsafe_allow_html=True,
-    )
-    st.write("")
-    with st.container(key="welcome_arrow_offer"):
-        arrow_offer = st.button("←", key="btn_arrow_offer")
-    with st.container(key="welcome_title_offer"):
-        title_offer = st.button(t("welcome_offer_title"), key="btn_title_offer")
-    st.markdown(f'<div style="opacity:0.9;">{t("welcome_offer_caption")}</div>', unsafe_allow_html=True)
+    header(t("app_name").lower(), user=user, on_dark=True, size="1.35rem")
+    with st.container(key="welcome_offer_spacer"):
+        st.empty()
+    with st.container(key="welcome_offer_bottom"):
+        with st.container(key="welcome_arrow_offer"):
+            arrow_offer = st.button("\u2190", key="btn_arrow_offer")
+        with st.container(key="welcome_title_offer"):
+            title_offer = st.button(t("welcome_offer_title"), key="btn_title_offer", width="stretch")
+        st.markdown(f'<div style="opacity:0.9;">{t("welcome_offer_caption")}</div>', unsafe_allow_html=True)
 
 st.markdown(
-    f'''<div style="text-align:center; margin-top:-2.6rem; margin-bottom:-2.6rem; position:relative; z-index:5;">
-        <div style="display:inline-flex; align-items:center; justify-content:center;
-                    width:5.2rem; height:5.2rem; border-radius:50%;
-                    background:#FFF6EC; box-shadow:0 2px 8px rgba(0,0,0,0.15);">
-            {tomato_icon(size=40, body=colors["tomato"], leaf=colors["leaf"])}
-        </div>
-    </div>''',
+    f'<div class="welcome-tomato-slot"><div class="welcome-tomato">'
+    f'{tomato_icon(size=64, body=colors["tomato"], leaf=colors["leaf"])}</div></div>',
     unsafe_allow_html=True,
 )
 
 with st.container(key="welcome_seek_half"):
-    col_spacer, col_arrow = st.columns([4, 1])
-    with col_arrow:
-        with st.container(key="welcome_arrow_seek"):
-            arrow_seek = st.button("→", key="btn_arrow_seek")
+    with st.container(key="welcome_arrow_seek"):
+        arrow_seek = st.button("\u2192", key="btn_arrow_seek")
     with st.container(key="welcome_title_seek"):
-        title_seek = st.button(t("welcome_seek_title"), key="btn_title_seek")
+        title_seek = st.button(t("welcome_seek_title"), key="btn_title_seek", width="stretch")
     st.markdown(
         f'<div style="opacity:0.9; text-align:right;">{t("welcome_seek_caption")}</div>',
         unsafe_allow_html=True,

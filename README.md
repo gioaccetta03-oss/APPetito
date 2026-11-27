@@ -41,7 +41,7 @@ Settings -> Demo controls).
 | `frontend/components/` | Shared UI: post card, diet badges, score breakdown, impact metrics, the bottom nav bar, and `user_link` (the clickable name+avatar used everywhere). |
 | `frontend/filters.py` | Shared filter sidebar + matching/sorting logic for Feed and Map. |
 | `frontend/i18n.py` | One `STRINGS` dict + `t()` helper. English is complete; French/Italian cover navigation, Welcome, and the main buttons/labels. |
-| `frontend/theming.py` | Colour-blind-safe palette + best-effort dark-mode CSS injection. |
+| `frontend/theme.py` | Design tokens, global CSS, colour-blind-safe palette and best-effort dark mode. |
 | `frontend/distance.py` | Formats a distance exactly or as a privacy-preserving bucket. |
 | `frontend/photos.py` | Resolves a `photo_url` (URL, local path, or empty) into something `st.image`/`st.chat_message` can show. |
 | `frontend/style.py` | App name, labels, emojis, the Settings location list -- change the look of the app from here. |

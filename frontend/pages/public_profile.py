@@ -5,10 +5,15 @@ import streamlit as st
 
 from backend import queries, scoring
 from frontend import photos, session, style
+from frontend.components.header import header
 from frontend.components.impact_metrics import render_impact_metrics
 from frontend.components.post_card import render_post_card
+from frontend.i18n import t
 
 session.require_login()
+back_page = "feed" if st.session_state.get("mode") == "seek" else "welcome"
+header(t("nav_profile"), back_to=f"frontend/pages/{back_page}.py", user=session.get_current_user(),
+       show_avatar=False, center_title=True)
 
 viewed_user_id = st.session_state.get("viewed_user_id")
 if not viewed_user_id:
@@ -19,10 +24,6 @@ user = queries.get_user(viewed_user_id)
 if user is None:
     st.error("This student no longer exists.")
     st.stop()
-
-if st.button("← Back"):
-    del st.session_state["viewed_user_id"]
-    st.switch_page("frontend/pages/feed.py")
 
 photos.render_avatar(user.get("photo_url"), width=96)
 st.title(f"\U0001f464 {user['name']}")

@@ -53,7 +53,8 @@ def active_colors():
 
 
 def inject_global_css():
-    """Call once per page, from app.py, after the active page has run."""
+    """Call once per run, from app.py, before the active page runs (so that
+    pages ending in st.stop() are still styled)."""
     colors = active_colors()
     dark = st.session_state.get("dark_mode", False)
 
@@ -66,7 +67,9 @@ def inject_global_css():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;500;600&display=swap');
 
-        html, body, .stApp, [class*="css"] {{
+        html, body, .stApp, .stApp p, .stApp button, .stApp input,
+        .stApp textarea, .stApp label, .stApp li,
+        .stApp [data-testid="stMarkdownContainer"] div {{
             font-family: {FONT_BODY};
         }}
         h1, h2, h3, .appetito-display {{
@@ -87,8 +90,19 @@ def inject_global_css():
             height: 0;
         }}
         [data-testid="stHeader"] {{
-            background: transparent;
-            height: 2.5rem;
+            display: none;
+        }}
+        /* style-only markdown blocks must not add vertical gaps */
+        [data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > style:only-child) {{
+            display: none;
+        }}
+        /* Streamlit stacks columns below 640px. This is a phone layout at
+           every width, so rows stay rows on a real phone too. */
+        .stApp [data-testid="stHorizontalBlock"] {{
+            flex-wrap: nowrap;
+        }}
+        .stApp [data-testid="stColumn"] {{
+            min-width: 0 !important;
         }}
         [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {{
             display: none;
@@ -120,13 +134,8 @@ def inject_global_css():
             background-color: {colors['leaf']} !important;
             border-color: {colors['leaf']} !important;
         }}
-
-        .st-key-bottom_nav {{
-            max-width: {PHONE_WIDTH};
-            left: 50% !important;
-            right: auto !important;
-            transform: translateX(-50%);
-            padding-bottom: env(safe-area-inset-bottom, 0.3rem);
+        .stApp .stButton > button[kind="primary"] p {{
+            color: {colors['white']} !important;
         }}
         </style>
         """,

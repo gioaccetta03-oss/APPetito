@@ -8,11 +8,13 @@ from backend import db, photos, services
 from backend.models import INGREDIENTS, KIND_FOOD, KIND_MEAL
 from frontend import session
 from frontend.components.diet_badges import render_diet_badges
+from frontend.components.header import header
+from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
 
-st.title("🎁 Offer something")
+header(t("welcome_offer_title"), back_to="frontend/pages/welcome.py", user=user, mode="offer")
 
 default_kind = st.session_state.get("preferred_kind", "food")
 kind_label = st.radio("What are you offering?", ["Food", "Meal"], horizontal=True,

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Inline SVG icons (Lucide-style outline set) + the bowl/tub/tomato
 illustrations. No external icon service -- just plain strings."""
+from urllib.parse import quote
 
 _ICON_PATHS = {
     "feed": '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/>'
@@ -30,6 +31,7 @@ _ICON_PATHS = {
                '8.5 0 0 1 8.5-8.5h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
     "photo": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>'
              '<path d="M21 15l-5-5L5 21"/>',
+    "chevron_left": '<polyline points="15 18 9 12 15 6"/>',
     "arrow_right": '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     "arrow_left": '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
     "check": '<polyline points="20 6 9 17 4 12"/>',
@@ -47,6 +49,14 @@ def icon(name, size=22, color="currentColor", stroke_width=2):
         f'stroke-width="{stroke_width}" stroke-linecap="round" stroke-linejoin="round" '
         f'style="vertical-align:middle">{paths}</svg>'
     )
+
+
+def data_uri(name, color="#000000", stroke_width=2):
+    """The same icon as a data: URI, for CSS (mask-image / background-image)
+    -- the only way to put an SVG inside a Streamlit button or page link."""
+    svg = icon(name, size=24, color=color, stroke_width=stroke_width)
+    svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+    return "data:image/svg+xml," + quote(svg)
 
 
 def bowl_icon(size=48, color="#FFFFFF"):

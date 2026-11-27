@@ -7,6 +7,7 @@ registered through st.navigation -- exactly what app.py does.
 """
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 APP_PY = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -97,7 +98,7 @@ def test_settings_page_runs():
 def test_profile_gear_icon_opens_settings():
     at = _logged_in_app()
     at.switch_page("frontend/pages/profile.py").run()
-    [button for button in at.button if button.key == "open_settings"][0].click().run()
+    [button for button in at.button if button.key == "header_settings_btn"][0].click().run()
     assert not at.exception
     assert any("Settings" in md.value for md in at.markdown)
 
@@ -146,11 +147,47 @@ def test_bottom_nav_shows_only_messages_and_profile_before_seek_or_offer():
     at.run()
     at.button[0].click().run()  # "Log in" -> Welcome, mode not chosen yet
     labels = {link.label for link in at.get("page_link")}
-    assert labels == {"💬 Messages", "👤 Profile"}
+    assert labels == {"Messages", "Profile"}
 
 
 def test_bottom_nav_shows_all_four_once_active():
     at = _logged_in_app()
     at.switch_page("frontend/pages/profile.py").run()  # no extra page_link of its own
     labels = {link.label for link in at.get("page_link")}
-    assert labels == {"📋 Feed", "🗺️ Map", "💬 Messages", "👤 Profile"}
+    assert labels == {"Feed", "Map", "Messages", "Profile"}
+
+
+@pytest.mark.parametrize("page, state", [
+    ("welcome", {}),
+    ("feed", {}),
+    ("map", {}),
+    ("messages", {}),
+    ("conversation", {"selected_conversation_id": "1"}),
+    ("conversation", {}),
+    ("profile", {}),
+    ("public_profile", {"viewed_user_id": "3"}),
+    ("offer", {}),
+    ("post_detail", {"selected_post_id": "2"}),
+    ("settings", {}),
+])
+def test_every_page_has_the_settings_gear(page, state):
+    at = _logged_in_app()
+    for key, value in state.items():
+        at.session_state[key] = value
+    at.switch_page(f"frontend/pages/{page}.py").run()
+    assert not at.exception
+    assert "header_settings_btn" in {button.key for button in at.button}
+
+
+def test_header_avatar_opens_own_profile():
+    at = _logged_in_app()
+    at.switch_page("frontend/pages/messages.py").run()
+    [button for button in at.button if button.key == "header_avatar_btn"][0].click().run()
+    assert not at.exception
+    assert "header_settings_btn" in {button.key for button in at.button}
+
+
+def test_welcome_shows_two_tabs_even_after_a_mode_was_chosen():
+    at = _logged_in_app()  # mode is already "seek"
+    at.switch_page("frontend/pages/welcome.py").run()
+    assert {link.label for link in at.get("page_link")} == {"Messages", "Profile"}

@@ -15,7 +15,7 @@ from frontend.i18n import LANGUAGE_LABELS, t
 session.require_login()
 user = session.get_current_user()
 
-header(f"⚙️ {t('settings')}", back_to="frontend/pages/profile.py", show_settings=False)
+header(t("settings"), back_to="frontend/pages/profile.py", user=user)
 
 st.subheader("Theme")
 st.toggle("Colour-blind friendly palette (Okabe-Ito: blue/orange)", key="colorblind_theme")

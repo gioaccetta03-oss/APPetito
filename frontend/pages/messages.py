@@ -4,12 +4,14 @@ import streamlit as st
 
 from backend import queries
 from frontend import session
+from frontend.components.header import header
 from frontend.components.user_link import render_user_link
+from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
 
-st.title("\U0001f4ac Messages")
+header(t("nav_messages"), user=user)
 
 conversations = queries.get_conversations_for_user(user["id"])
 if not conversations:

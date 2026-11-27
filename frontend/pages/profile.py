@@ -11,19 +11,18 @@ import streamlit as st
 from backend import queries, services
 from backend.models import MATCH_ACCEPTED, MATCH_DONE
 from frontend import photos, session
+from frontend.components.header import header
 from frontend.components.impact_metrics import render_impact_metrics
+from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
 now = datetime.now()
 
-col_title, col_settings = st.columns([6, 1])
-with col_title:
-    photos.render_avatar(user.get("photo_url"), width=96)
-    st.title(f"👤 {user['name']}")
-with col_settings:
-    if st.button("⚙️", key="open_settings", help="Settings"):
-        st.switch_page("frontend/pages/settings.py")
+header(t("nav_profile"), user=user, show_avatar=False, center_title=True)
+
+photos.render_avatar(user.get("photo_url"), width=96)
+st.title(user["name"])
 
 if st.session_state.pop("just_published", False):
     st.success("Your post is live! 🎉")

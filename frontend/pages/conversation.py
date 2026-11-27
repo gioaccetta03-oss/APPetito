@@ -10,10 +10,14 @@ import streamlit as st
 
 from backend import demo_bot, queries, services
 from frontend import photos, session, style
+from frontend.components.header import header
 from frontend.components.user_link import render_user_link
+from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
+
+header(t("nav_messages"), back_to="frontend/pages/messages.py", user=user)
 
 conversation_id = st.session_state.get("selected_conversation_id")
 if not conversation_id:
@@ -39,8 +43,7 @@ other_user = queries.get_user(other_user_id)
 match = queries.get_match(conversation["match_id"])
 post = queries.get_post_detail(match["post_id"])
 
-st.page_link("frontend/pages/messages.py", label="💬 Back to Messages")
-st.title(f"{style.KIND_EMOJI[post['kind']]} {post['title']}")
+st.subheader(f"{style.KIND_EMOJI[post['kind']]} {post['title']}")
 st.caption("with")
 render_user_link(other_user, context="chat_header")
 

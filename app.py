@@ -31,12 +31,15 @@ current_page = st.navigation(
      conversation, public_profile, settings],
     position="hidden",
 )
-current_page.run()
-
+# Global CSS and the bar are drawn BEFORE the page runs: a page that calls
+# st.stop() would otherwise be left unstyled and without navigation.
 inject_global_css()
 if session.get_current_user_id() is not None:
+    # Welcome is where a mode gets picked, so its bar is always the 2-tab one.
     render_bottom_nav(
-        st.session_state.get("mode"),
+        None if current_page.url_path == "welcome" else st.session_state.get("mode"),
         current_page.url_path,
         user_id=session.get_current_user_id(),
     )
+
+current_page.run()
