@@ -181,7 +181,7 @@ def toggle_like(user_id, review_id):
 
 # --- chat --------------------------------------------------------------------
 
-def send_message(conversation_id, sender_id, text, now=None):
+def send_message(conversation_id, sender_id, text, now=None, photo_url=None):
     """`sender_id=None` for an automatic system message (e.g. "Request accepted!")."""
     now = now or datetime.now()
     message = db.insert(MESSAGES, {
@@ -190,6 +190,7 @@ def send_message(conversation_id, sender_id, text, now=None):
         "text": text,
         "sent_at": _now_str(now),
         "read_at": None,
+        "photo_url": photo_url,
     })
     db.update(CONVERSATIONS, {"id": conversation_id}, {"last_message_at": _now_str(now)})
     return message

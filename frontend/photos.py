@@ -31,7 +31,7 @@ def render_avatar(photo_url, width=48):
 
 
 def render_post_image(photo_url):
-    st.image(resolve(photo_url, FALLBACK_POST), use_container_width=True)
+    st.image(resolve(photo_url, FALLBACK_POST), width="stretch")
 
 
 @st.cache_data(show_spinner=False)

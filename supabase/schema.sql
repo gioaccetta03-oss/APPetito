@@ -62,6 +62,7 @@ create table if not exists posts (
   photo_url text,
   lat double precision not null,
   lng double precision not null,
+  address_private text,            -- shown only after a request is accepted
   meal_type text check (meal_type in ('lunch', 'dinner')), -- meals; null = from event time
   pickup_start timestamp,          -- food pick-up window
   pickup_end timestamp,
@@ -141,6 +142,7 @@ create table if not exists messages (
   conversation_id bigint not null references conversations(id),
   sender_id bigint references users(id),  -- null = automatic system message
   text text not null,
+  photo_url text,                          -- image messages
   sent_at timestamp not null default now(),
   read_at timestamp
 );

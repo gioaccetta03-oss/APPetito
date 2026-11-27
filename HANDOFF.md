@@ -1,4 +1,4 @@
-# HANDOFF — design/mockup redesign, steps 1-4 done, next is step 5
+# HANDOFF — design/mockup redesign, steps 1-5 done, next is step 6
 
 A new session should read this file fully before touching anything else.
 
@@ -17,8 +17,8 @@ Approved implementation order (from the user):
 2. ✅ welcome screen (matches `02-welcome.png`, checked at 390x844 and 1440x900)
 3. ✅ feed cards + pills + review prompt + moments + FAB
 4. ✅ map with custom clickable pins + bottom card
-5. ⬜ **(next)** messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
-6. ⬜ profile (stats, follow, message, photos/reviews tabs)
+5. ✅ messages list + chat restyle (pinned card, quick replies, photos, calendar/maps)
+6. ⬜ **(next)** profile (stats, follow, message, photos/reviews tabs)
 7. ⬜ Offer home + Host a meal + Give away food forms
 8. ⬜ post detail restyle
 9. ⬜ seed data aligned to the mockups (Giulia/Marco/Sara/Anna/Luca/Tom)
@@ -152,6 +152,23 @@ PHONE_WIDTH = "440px"
 - Map height is fixed at 795 px; on taller windows a cream strip shows below.
 - Tests: 162 passing (`tests/test_map.py` new).
 
+## What step 5 delivered
+
+- `pages/messages.py` (pills, Today/Earlier, whole row opens the chat, avatar
+  opens the profile) on `queries.get_inbox()` -- it already copes with a
+  conversation that has no `match_id` ("Direct message"), needed in step 6.
+- `pages/conversation.py` + `components/chat.py`: person in the header, pinned
+  event card with request status, bubbles, quick replies, photo popover, fixed
+  composer above the bar. `conversation.py` still assumes `post` exists in the
+  event card only when `match` exists, so direct chats show no card.
+- `backend/calendar_export.py` (.ics). Exact address (`posts.address_private`),
+  map link and calendar only after acceptance (`queries.visible_address`).
+- Schema/migration: `posts.address_private`, `messages.photo_url`.
+- Differences: camera opens a popover with an uploader and a "Send photo"
+  button; send button is Streamlit's chat input arrow; the bottom bar stays in
+  the chat (the brief wants it; the chat mockup hides it).
+- Tests: 174 passing (`tests/test_chat.py` new).
+
 ## Gotchas (apply to later screens)
 
 1. A button's label is in `button p`: style `font-size`/`color` there too.
@@ -182,12 +199,15 @@ PHONE_WIDTH = "440px"
 
 ## Next actions
 
-1. `pytest -q` (expect 162 passed), then start the app.
-2. Step 5, per the brief's Messages and Chat sections (`05-messages.png`,
-   `06-chat.png`). Needs `posts.address_private`, `messages.photo_url`
-   (append to `migration_003_design.sql` and `schema.sql`), an `.ics` download,
-   an OpenStreetMap link only after acceptance, quick-reply chips, photo
-   messages. Keep the auto-refresh fragment and the demo bot.
+1. `pytest -q` (expect 174 passed), then start the app.
+2. Step 6, per the brief's Profile section (`07-profile-photos.png`,
+   `08-profile-reviews.png`): `follows` table, direct conversations
+   (`conversations.match_id` nullable, also in schema + migration), stats
+   services (tables hosted, guests, CO2 saved), `users.host_tags`, Photos and
+   Reviews tabs, own profile with Edit / My offers / My requests (keep the
+   "Mark done" and review actions reachable). Same layout for `profile.py` and
+   `public_profile.py`. Also do the Settings restyle and reword its text that
+   names third parties.
 
 ## Commands
 

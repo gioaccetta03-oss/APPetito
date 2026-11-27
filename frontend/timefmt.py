@@ -47,3 +47,18 @@ def ago(moment, now):
     if (now.date() - moment.date()).days <= 1:
         return t("yesterday")
     return t("ago_days", n=(now.date() - moment.date()).days)
+
+
+def short_ago(moment, now):
+    """The Messages list's time column: "5 min", "1 h", "Yesterday", "Sun"."""
+    if moment.date() >= now.date():
+        seconds = max((now - moment).total_seconds(), 0)
+        if seconds < 3600:
+            return f"{max(int(seconds // 60), 1)} min"
+        return f"{int(seconds // 3600)} h"
+    days = (now.date() - moment.date()).days
+    if days == 1:
+        return t("yesterday")
+    if days < 7:
+        return t("weekdays").split(",")[moment.weekday()]
+    return f"{moment.day}/{moment.month:02d}"

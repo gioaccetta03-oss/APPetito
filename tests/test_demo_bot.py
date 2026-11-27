@@ -6,6 +6,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from backend import queries
+
 APP_PY = str(Path(__file__).resolve().parent.parent / "app.py")
 
 
@@ -37,10 +39,12 @@ def test_demo_bot_auto_replies_and_accepts_after_the_delay():
 
     assert not at.exception
     assert at.session_state.get("demo_bot_due") == {}
-    texts = [bubble.markdown[0].value for bubble in at.chat_message]
+    conversation_id = at.session_state["selected_conversation_id"]
+    texts = [message["text"] for message in queries.get_messages(conversation_id)]
     assert any("sounds good" in text.lower() or "happy to share" in text.lower()
                or "works for me" in text.lower() for text in texts)
-    assert any("accepted" in success.value.lower() for success in at.success)
+    match_id = queries.get_conversation(conversation_id)["match_id"]
+    assert queries.get_match(match_id)["status"] == "accepted"
 
 
 def test_demo_bot_disabled_does_not_auto_accept():
@@ -51,4 +55,7 @@ def test_demo_bot_disabled_does_not_auto_accept():
     at.switch_page("frontend/pages/conversation.py").run()
 
     assert not at.exception
-    assert any(info.value.startswith("Pending") for info in at.info)
+    conversation_id = at.session_state["selected_conversation_id"]
+    match_id = queries.get_conversation(conversation_id)["match_id"]
+    assert queries.get_match(match_id)["status"] == "requested"
+    assert any(info.value.startswith("Waiting for") for info in at.info)

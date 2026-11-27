@@ -15,3 +15,6 @@ create table if not exists review_likes (
   review_id bigint not null references reviews(id) on delete cascade,
   primary key (user_id, review_id)
 );
+
+alter table posts add column if not exists address_private text;
+alter table messages add column if not exists photo_url text;

@@ -280,3 +280,46 @@ def get_moments(viewer_id, limit=20):
             "liked": any(str(like["user_id"]) == str(viewer_id) for like in mine),
         })
     return moments
+
+
+# --- chat and inbox ----------------------------------------------------------
+
+def address_is_shared(match):
+    """The exact location is only revealed once the request has been accepted."""
+    return bool(match) and match["status"] in (MATCH_ACCEPTED, MATCH_DONE)
+
+
+def visible_address(post_detail, match):
+    """The owner's private address if this chat may show it, else ""."""
+    if not address_is_shared(match):
+        return ""
+    return str(post_detail.get("address_private") or "").strip()
+
+
+def accepted_guest_ids(post_id):
+    return [str(m["requester_id"]) for m in get_matches_for_post(post_id)
+            if m["status"] in (MATCH_ACCEPTED, MATCH_DONE)]
+
+
+def get_inbox(user_id):
+    """Everything the Messages list shows, most recently active first."""
+    inbox = []
+    for conversation in get_conversations_for_user(user_id):
+        is_owner = str(conversation["owner_id"]) == str(user_id)
+        other = get_user(conversation["seeker_id"] if is_owner else conversation["owner_id"])
+        if other is None:
+            continue
+        post = None
+        if conversation.get("match_id"):
+            match = get_match(conversation["match_id"])
+            post = get_post_detail(match["post_id"]) if match else None
+            if post is None:
+                continue
+        messages = get_messages(conversation["id"])
+        inbox.append({
+            "conversation": conversation, "other": other, "post": post,
+            "last_message": messages[-1] if messages else None,
+            "last_at": parse_ts(conversation["last_message_at"]),
+            "unread": get_unread_count(conversation["id"], user_id),
+        })
+    return inbox
