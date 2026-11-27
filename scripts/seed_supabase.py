@@ -1,0 +1,63 @@
+# -*- coding: utf-8 -*-
+"""One-off script: load data/*.csv into a fresh Supabase project.
+
+Usage (from the repo root, with the project's virtualenv active):
+
+    # PowerShell
+    $env:SUPABASE_URL = "https://your-project.supabase.co"
+    $env:SUPABASE_KEY = "your-service-or-anon-key"
+    python scripts/seed_supabase.py
+
+Run supabase/schema.sql in the Supabase SQL editor first, and
+supabase/after_seed.sql right after this script finishes.
+"""
+import csv
+import os
+import sys
+from pathlib import Path
+
+from supabase import create_client
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# A table that references another one (via a foreign key) must be seeded
+# after the table it points to -- this order respects that.
+TABLE_ORDER = [
+    "users", "ingredients", "posts", "food", "meals",
+    "post_ingredient", "matches", "reviews", "views",
+]
+
+
+def load_csv_rows(table):
+    path = DATA_DIR / f"{table}.csv"
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = [dict(row) for row in csv.DictReader(f)]
+    # Drop empty optional fields so Postgres falls back to the column's own
+    # default instead of inserting an empty string into a number/timestamp.
+    for row in rows:
+        for key in list(row):
+            if row[key] == "":
+                del row[key]
+    return rows
+
+
+def main():
+    url = os.environ.get("SUPABASE_URL")
+    key = os.environ.get("SUPABASE_KEY")
+    if not url or not key:
+        sys.exit("Set the SUPABASE_URL and SUPABASE_KEY environment variables first.")
+
+    client = create_client(url, key)
+    for table in TABLE_ORDER:
+        rows = load_csv_rows(table)
+        if not rows:
+            print(f"{table}: nothing to seed")
+            continue
+        client.table(table).insert(rows).execute()
+        print(f"{table}: inserted {len(rows)} rows")
+
+    print("Done. Now run supabase/after_seed.sql in the Supabase SQL editor.")
+
+
+if __name__ == "__main__":
+    main()

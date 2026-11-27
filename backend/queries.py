@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""Read-only helpers: load and join data for the pages. No writes here -- see services.py."""
+from datetime import datetime
+
+from backend import db, impact
+from backend.models import (
+    USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
+    KIND_FOOD, MATCH_ACCEPTED, MATCH_DONE, MATCH_REQUESTED,
+)
+
+TS_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+
+def parse_ts(value):
+    """Parse a naive local timestamp string. Passing through an already-parsed
+    datetime is fine too, so callers never have to check the type first."""
+    if isinstance(value, datetime):
+        return value
+    return datetime.strptime(value, TS_FORMAT)
+
+
+def get_user(user_id):
+    rows = db.get(USERS, {"id": user_id})
+    return rows[0] if rows else None
+
+
+def get_ingredients_by_id():
+    return {row["id"]: row for row in db.get(INGREDIENTS)}
+
+
+def get_post(post_id):
+    rows = db.get(POSTS, {"id": post_id})
+    return rows[0] if rows else None
+
+
+def get_post_ingredients(post_id):
+    links = db.get(POST_INGREDIENT, {"post_id": post_id})
+    ingredients_by_id = get_ingredients_by_id()
+    return [ingredients_by_id[link["ingredient_id"]] for link in links
+            if link["ingredient_id"] in ingredients_by_id]
+
+
+def get_user_rating(user_id):
+    """Average rating a user has received, or None if nobody has reviewed them yet."""
+    reviews = db.get(REVIEWS, {"reviewee_id": user_id})
+    if not reviews:
+        return None
+    ratings = [float(review["rating"]) for review in reviews]
+    return round(sum(ratings) / len(ratings), 2)
+
+
+def get_post_detail(post_id):
+    """A post plus its food/meal row, owner, ingredients -- everything one screen needs."""
+    post = get_post(post_id)
+    if post is None:
+        return None
+    detail = dict(post)
+    detail["ingredients"] = get_post_ingredients(post_id)
+    detail["owner"] = get_user(post["user_id"])
+    detail["owner_rating"] = get_user_rating(post["user_id"])
+    if post["kind"] == KIND_FOOD:
+        food_rows = db.get(FOOD, {"post_id": post_id})
+        detail["food"] = food_rows[0] if food_rows else None
+        detail["expiry_at"] = parse_ts(detail["food"]["expiry_at"]) if detail["food"] else None
+    else:
+        meal_rows = db.get(MEALS, {"post_id": post_id})
+        detail["meal"] = meal_rows[0] if meal_rows else None
+        detail["event_at"] = parse_ts(detail["meal"]["event_at"]) if detail["meal"] else None
+    return detail
+
+
+def get_feed(kind=None, status="open"):
+    """Enriched posts, optionally filtered by kind ("food"/"meal") and status."""
+    where = {"status": status} if status else {}
+    posts = db.get(POSTS, where)
+    if kind:
+        posts = [post for post in posts if post["kind"] == kind]
+    return [get_post_detail(post["id"]) for post in posts]
+
+
+def get_user_posts(user_id):
+    """All of a user's own posts, any status -- for their profile page."""
+    return [get_post_detail(post["id"]) for post in db.get(POSTS, {"user_id": user_id})]
+
+
+def get_user_reviews(user_id):
+    return db.get(REVIEWS, {"reviewee_id": user_id})
+
+
+def get_match(match_id):
+    rows = db.get(MATCHES, {"id": match_id})
+    return rows[0] if rows else None
+
+
+def get_matches_for_post(post_id):
+    return db.get(MATCHES, {"post_id": post_id})
+
+
+def get_matches_requested_by(user_id):
+    """Reservations/requests this user made as a seeker."""
+    return db.get(MATCHES, {"requester_id": user_id})
+
+
+def get_pending_requests_for_owner(user_id):
+    """Meal requests waiting on this user, as host, to accept or decline."""
+    my_post_ids = {post["id"] for post in db.get(POSTS, {"user_id": user_id})}
+    return [m for m in db.get(MATCHES, {"status": MATCH_REQUESTED}) if m["post_id"] in my_post_ids]
+
+
+def _impact_inputs_for_match(match):
+    """(weight_kg, ingredients) rescued by this match, or None if it doesn't count."""
+    detail = get_post_detail(match["post_id"])
+    if detail is None:
+        return None
+    if detail["kind"] == KIND_FOOD and detail.get("food"):
+        return float(detail["food"]["quantity_kg"]), detail["ingredients"]
+    return impact.KG_PER_MEAL_PORTION, detail["ingredients"]
+
+
+def _completed_matches():
+    """Matches that represent food actually rescued/eaten."""
+    return [m for m in db.get(MATCHES) if m["status"] in (MATCH_ACCEPTED, MATCH_DONE)]
+
+
+def get_community_impact():
+    """Total impact across every rescued item on the platform."""
+    weights, ingredient_lists = [], []
+    for match in _completed_matches():
+        pair = _impact_inputs_for_match(match)
+        if pair:
+            weights.append(pair[0])
+            ingredient_lists.append(pair[1])
+    return impact.total_impact(weights, ingredient_lists)
+
+
+def get_user_impact(user_id):
+    """Impact of the items this user personally received (as a seeker)."""
+    weights, ingredient_lists = [], []
+    for match in _completed_matches():
+        if match["requester_id"] != user_id:
+            continue
+        pair = _impact_inputs_for_match(match)
+        if pair:
+            weights.append(pair[0])
+            ingredient_lists.append(pair[1])
+    return impact.total_impact(weights, ingredient_lists)

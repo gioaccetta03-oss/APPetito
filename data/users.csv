@@ -1,0 +1,11 @@
+id,name,email,campus,lat,lng,bio,languages,interests,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,allergies,created_at
+1,Luca Moretti,luca.moretti@campus.test,Lakeside Campus,48.1351,11.5820,Erasmus student from Milan who loves cooking pasta,it;en,cooking;hiking;music,0,0,0,0,0,0,0,,2026-11-20 09:00:00
+2,Amara Diallo,amara.diallo@campus.test,Lakeside Campus,48.1370,11.5750,First-year vegan student new to the city,en;fr,yoga;reading;cooking,0,1,1,0,0,0,0,,2026-11-20 09:05:00
+3,Mei Chen,mei.chen@campus.test,Lakeside Campus,48.1390,11.5790,CS student always hungry after lectures,en;zh,gaming;photography,0,0,0,0,0,0,0,nuts,2026-11-20 09:10:00
+4,Yusuf Demir,yusuf.demir@campus.test,Lakeside Campus,48.1330,11.5700,Halal only and loves football,en;tr,football;cooking,0,0,0,0,1,0,0,,2026-11-20 09:15:00
+5,Sofia Rossi,sofia.rossi@campus.test,Lakeside Campus,48.1360,11.5830,Gluten intolerant exchange student,it;en,art;hiking,1,0,0,0,0,0,0,,2026-11-20 09:20:00
+6,Noah Fischer,noah.fischer@campus.test,Lakeside Campus,48.1345,11.5765,Local student who loves hosting dinners,de;en,music;cooking;boardgames,0,0,0,0,0,0,0,,2026-11-20 09:25:00
+7,Elena Petrova,elena.petrova@campus.test,Lakeside Campus,48.1400,11.5810,Lactose intolerant plant enthusiast,ru;en,gardening;reading,0,0,1,1,0,0,0,,2026-11-20 09:30:00
+8,Tom Becker,tom.becker@campus.test,Lakeside Campus,48.1320,11.5745,Nut allergy basketball player,de;en,basketball;gaming,0,0,0,0,0,1,0,nuts,2026-11-20 09:35:00
+9,Hana Kobayashi,hana.kobayashi@campus.test,Lakeside Campus,48.1380,11.5775,Vegetarian who loves photography,ja;en,photography;cooking,0,0,1,0,0,0,0,,2026-11-20 09:40:00
+10,Marco Bianchi,marco.bianchi@campus.test,Lakeside Campus,48.1355,11.5795,Egg allergy music lover,it;en,music;hiking,0,0,0,0,0,0,1,eggs,2026-11-20 09:45:00
