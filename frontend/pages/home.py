@@ -29,9 +29,15 @@ line = "#E3D5C8"
 st.markdown(f"""
 <style>
 .stApp {{ background: {page} !important; }}
-.stApp .block-container {{ padding: 1.5rem 1.5rem 2rem 1.5rem; }}
+.stApp .block-container {{ padding: 0.75rem 1.5rem 1rem 1.5rem; }}
 .st-key-login {{ gap: 0.8rem !important; }}
-.apt-brand {{ text-align: center; padding: min(11.2vh, 5.9rem) 0 min(11.4vh, 6rem) 0; }}
+/* little space above the logo; the gap below it and the logo itself shrink on
+   short windows, so the whole page fits without scrolling like the others */
+.apt-brand {{
+    text-align: center;
+    padding: clamp(0.25rem, 3vh, 1.5rem) 0 clamp(0.75rem, calc((100vh - 620px) * 0.4), 4.5rem) 0;
+}}
+.apt-brand svg {{ width: auto; height: clamp(5rem, 15vh, 8.1rem); }}
 .stApp .apt-wordmark.apt-wordmark {{
     font-family: {FONT_DISPLAY}; font-weight: 700; font-size: 3.47rem; line-height: 1.1; color: {ink};
     margin: 0.85rem 0 0.2rem 0;
