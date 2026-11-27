@@ -16,7 +16,10 @@ def parse_ts(value):
     datetime is fine too, so callers never have to check the type first."""
     if isinstance(value, datetime):
         return value
-    return datetime.strptime(value, TS_FORMAT)
+    # fromisoformat accepts both "2026-11-28 19:00:00" (CSV mode) and
+    # "2026-11-28T19:00:00" (the format Supabase sends back).
+    parsed = datetime.fromisoformat(str(value))
+    return parsed.replace(tzinfo=None)
 
 
 def get_user(user_id):

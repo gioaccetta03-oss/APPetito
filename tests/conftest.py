@@ -12,8 +12,13 @@ from backend import db  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def fresh_demo_store():
-    """Reload data/*.csv fresh before every test, so tests never leak state into each other."""
+def fresh_demo_store(monkeypatch):
+    """Reload data/*.csv fresh before every test, so tests never leak state into each other.
+
+    Tests always run in CSV/demo mode, even if .streamlit/secrets.toml has
+    Supabase keys: they must never write test rows into the real database.
+    """
+    monkeypatch.setattr(db, "_get_client", lambda: None)
     db.reset_demo_store()
     yield
     db.reset_demo_store()

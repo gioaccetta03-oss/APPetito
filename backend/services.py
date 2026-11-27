@@ -54,7 +54,7 @@ def request_seat(post_id, user_id, now=None):
         "requester_id": user_id,
         "status": MATCH_REQUESTED,
         "requested_at": _now_str(now),
-        "responded_at": "",
+        "responded_at": None,  # empty until the host answers
     })
 
 
