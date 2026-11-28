@@ -80,7 +80,8 @@ def test_marco_matches_the_profile_mockup(real_data):
     # 18 before Task H's real Poore & Nemecek values (Mozzarella/Parmesan and
     # Dark Chocolate both moved up a lot from their old unsourced estimates)
     assert (stats["tables_hosted"], stats["guests"], round(stats["co2_kg"])) == (14, 41, 23)
-    assert len(queries.get_user_photos("10")) == 6
+    # 6 before Task 3 added the pizza-night post (3 more photos) to Marco
+    assert len(queries.get_user_photos("10")) == 9
     assert _by_title("Pasta night at my place")["meal"]["seats_left"] == "2"
 
 
