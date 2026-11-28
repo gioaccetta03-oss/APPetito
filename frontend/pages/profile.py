@@ -10,7 +10,7 @@ from datetime import datetime
 import streamlit as st
 
 from backend import queries
-from frontend import session
+from frontend import navigation_history, session
 from frontend.components.header import header
 from frontend.components.impact_metrics import render_impact_metrics
 from frontend.components.post_card import open_detail
@@ -19,7 +19,8 @@ from frontend.i18n import t
 
 session.require_login()
 user = session.get_current_user()
-header(t("nav_profile"), user=user, show_avatar=False, center_title=True)
+header(t("nav_profile"), back_to=navigation_history.go_back, user=user, show_avatar=False,
+       center_title=True)
 
 if st.session_state.pop("just_published", False):
     st.success("Your post is live! \U0001f389")

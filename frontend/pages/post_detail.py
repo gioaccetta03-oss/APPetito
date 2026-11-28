@@ -27,7 +27,7 @@ from frontend.theme import FONT_DISPLAY, active_colors
 session.require_login()
 user = session.get_current_user()
 now = datetime.now()
-header(t("post_detail_title"), back_to=navigation_history.back_page("post_detail"), user=user)
+header(t("post_detail_title"), back_to=navigation_history.go_back, user=user)
 
 post_id = st.session_state.get("selected_post_id")
 if not post_id:

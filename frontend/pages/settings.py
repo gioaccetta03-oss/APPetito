@@ -8,7 +8,7 @@ import streamlit as st
 
 from backend import db, demo_bot, photos, queries, services
 from backend.models import DIET_COLUMNS, USERS
-from frontend import session, style
+from frontend import navigation_history, session, style
 from frontend.components.header import header
 from frontend.i18n import LANGUAGE_LABELS, t
 from frontend.theme import active_colors
@@ -16,7 +16,7 @@ from frontend.theme import active_colors
 session.require_login()
 user = session.get_current_user()
 
-header(t("settings"), back_to="frontend/pages/profile.py", user=user)
+header(t("settings"), back_to=navigation_history.go_back, user=user)
 
 colors = active_colors()
 surface = "#2b2b2b" if st.session_state.get("dark_mode") else colors["white"]

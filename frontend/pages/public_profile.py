@@ -13,7 +13,7 @@ from frontend.i18n import t
 
 session.require_login()
 viewer = session.get_current_user()
-header(t("nav_profile"), back_to=navigation_history.back_page("public_profile"), user=viewer,
+header(t("nav_profile"), back_to=navigation_history.go_back, user=viewer,
        show_avatar=False, center_title=True)
 
 viewed_user_id = st.session_state.get("viewed_user_id")

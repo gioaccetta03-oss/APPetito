@@ -88,7 +88,10 @@ def header(title, back_to=None, user=None, show_avatar=True, center_title=False,
         if back_to:
             with st.container(key="hdr_back"):
                 if st.button("‹", key="header_back_btn", help="Back"):
-                    st.switch_page(back_to)
+                    if callable(back_to):  # e.g. navigation_history.go_back
+                        back_to()
+                    else:
+                        st.switch_page(back_to)
         elif center_title:
             # an empty slot as wide as the gear keeps the title truly centred
             with st.container(key="hdr_back"):
