@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""SVG map markers: a green bowl pin for meals, a red tub pin for food and a
-blue dot for the user. Bowl vs tub keeps them apart without relying on colour.
+"""Map markers: a semi-transparent filled circle -- an approximate area, not
+an exact pin -- with a small bowl/tub icon at its centre so meal vs food
+still reads without relying on colour alone. A blue circle marks the user.
 
 The map reports a click as the marker's tooltip text, so each tooltip ends
 with "#<post id>".
@@ -11,51 +12,59 @@ import folium
 
 from frontend.theme import active_colors
 
-_PIN = ("M20 2C10 2 3 9.500 3 19c0 8 6.500 14 13 21 2 2.200 3 4 4 6 1-2 2-3.800 4-6 "
-        "6.500-7 13-13 13-21C37 9.500 30 2 20 2z")
+RADIUS_M = 350       # ~300-400 m: reads as "somewhere in here", not an address
+SELECTED_RADIUS_M = 420
 _BOWL = '<path d="M11 16h18v2.5H11z" fill="#fff"/><path d="M13.5 19a6.5 6.5 0 0 0 13 0z" fill="#fff"/>'
 _TUB = '<path d="M12.5 12.5h15V15h-15z" fill="#fff"/><path d="M14.2 16.5h11.6L24.6 26h-9.2z" fill="#fff"/>'
 
 
-def _pin_html(color, symbol, selected):
-    scale = 1.35 if selected else 1.0
-    width, height = round(40 * scale), round(48 * scale)
-    halo = f'<circle cx="20" cy="19" r="24" fill="{color}" opacity="0.2"/>' if selected else ""
+def _center_icon(lat, lng, color, symbol, selected):
+    """A small circular badge at the exact centre of the area circle, with a
+    bowl/tub glyph so the kind is never shown by colour alone."""
+    size = 34 if selected else 28
     html = (
-        f'<svg width="{width}" height="{height}" viewBox="0 0 40 48" overflow="visible" '
-        f'xmlns="http://www.w3.org/2000/svg">{halo}'
-        f'<path d="{_PIN}" fill="{color}" stroke="#fff" stroke-width="2.5"/>{symbol}</svg>'
+        f'<svg width="{size}" height="{size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">'
+        f'<circle cx="20" cy="20" r="18" fill="{color}" stroke="#fff" stroke-width="2.5"/>'
+        f'<g transform="translate(0,2) scale(0.78)">{symbol}</g></svg>'
     )
-    return html, width, height
-
-
-def offer_pin(lat, lng, post, selected=False):
-    colors = active_colors()
-    is_meal = post["kind"] == "meal"
-    html, width, height = _pin_html(colors["leaf"] if is_meal else colors["tomato"],
-                                    _BOWL if is_meal else _TUB, selected)
     return folium.Marker(
         location=[lat, lng],
-        icon=folium.DivIcon(html=html, icon_size=(width, height), icon_anchor=(width // 2, height - 2),
+        icon=folium.DivIcon(html=html, icon_size=(size, size), icon_anchor=(size // 2, size // 2),
                             class_name="apt-pin"),
-        # invisible: it only carries the post id back from a click
-        tooltip=folium.Tooltip(f'{escape(post["title"])} #{post["id"]}', opacity=0),
-        z_index_offset=1000 if selected else 0,
-    )
-
-
-def user_dot(lat, lng):
-    blue = active_colors()["blue"]
-    html = (
-        '<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'
-        f'<circle cx="32" cy="32" r="30" fill="{blue}" opacity="0.16"/>'
-        f'<circle cx="32" cy="32" r="9" fill="{blue}" stroke="#fff" stroke-width="4"/></svg>'
-    )
-    return folium.Marker(
-        location=[lat, lng],
-        icon=folium.DivIcon(html=html, icon_size=(64, 64), icon_anchor=(32, 32), class_name="apt-me"),
         interactive=False,
     )
+
+
+def offer_pin(lat, lng, post, layer, selected=False):
+    """Adds an approximate-area circle + a small kind icon for this post to `layer`."""
+    colors = active_colors()
+    is_meal = post["kind"] == "meal"
+    color = colors["leaf"] if is_meal else colors["tomato"]
+    radius = SELECTED_RADIUS_M if selected else RADIUS_M
+    folium.Circle(
+        location=[lat, lng], radius=radius, color=color, weight=1.5, opacity=0.9,
+        fill=True, fill_color=color, fill_opacity=0.32 if selected else 0.25,
+        tooltip=folium.Tooltip(f'{escape(post["title"])} #{post["id"]}', opacity=0),
+    ).add_to(layer)
+    _center_icon(lat, lng, color, _BOWL if is_meal else _TUB, selected).add_to(layer)
+
+
+def user_dot(lat, lng, layer):
+    """Adds the current user's own approximate-area circle + dot to `layer`."""
+    blue = active_colors()["blue"]
+    folium.Circle(
+        location=[lat, lng], radius=RADIUS_M, color=blue, weight=1.5, opacity=0.9,
+        fill=True, fill_color=blue, fill_opacity=0.22,
+    ).add_to(layer)
+    html = (
+        '<svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">'
+        f'<circle cx="9" cy="9" r="7" fill="{blue}" stroke="#fff" stroke-width="3"/></svg>'
+    )
+    folium.Marker(
+        location=[lat, lng],
+        icon=folium.DivIcon(html=html, icon_size=(18, 18), icon_anchor=(9, 9), class_name="apt-me"),
+        interactive=False,
+    ).add_to(layer)
 
 
 def selected_id_from_tooltip(tooltip):

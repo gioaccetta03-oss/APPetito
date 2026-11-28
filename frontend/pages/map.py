@@ -123,7 +123,7 @@ with st.container(key="mapfloat"):
         with st.container(key="filterslot", width="content"):
             filter_values = filters.render_filters(KIND_BY_CATEGORY.get(category, "both"), compact=True)
     # required by the map tiles' licence
-    st.markdown('<div class="map-credit">&copy; OpenStreetMap contributors</div>',
+    st.markdown(f'<div class="map-credit">{escape(t("approx_area"))} &middot; &copy; OpenStreetMap contributors</div>',
                 unsafe_allow_html=True)
 
 rows = [row for row in filters.compute_rows(user, filter_values, now)
@@ -142,11 +142,11 @@ base_map = folium.Map(location=[float(user["lat"]), float(user["lng"])], zoom_st
 # pins stand out. The credit is shown under the pills.
 folium.TileLayer("OpenStreetMap", opacity=0.65).add_to(base_map)
 layer = folium.FeatureGroup(name="offers")
-user_dot(float(user["lat"]), float(user["lng"])).add_to(layer)
+user_dot(float(user["lat"]), float(user["lng"]), layer)
 for post_id, row in rows_by_id.items():
     post = row["post"]
     lat, lng = geo.public_coordinates(post["lat"], post["lng"], post_id)
-    offer_pin(lat, lng, post, selected=post_id == selected_id).add_to(layer)
+    offer_pin(lat, lng, post, layer, selected=post_id == selected_id)
 
 with st.container(key="mapcanvas"):
     result = st_folium(base_map, feature_group_to_add=layer, key="offer_map", height=MAP_HEIGHT,
