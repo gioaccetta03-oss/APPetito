@@ -431,3 +431,16 @@ def get_offer_board(user_id, now):
             "tonight": post["kind"] == KIND_MEAL and when.date() == now.date(),
         })
     return sorted(board, key=lambda item: (not item["tonight"], item["when"]))
+
+
+# --- simulated payment ---------------------------------------------------------
+
+def post_price(post_detail):
+    """Price in EUR: per seat for a meal, for the whole bag for food. 0 = free."""
+    row = post_detail.get("food") or post_detail.get("meal") or {}
+    return float(row.get("price_eur") or 0)
+
+
+def is_paid(match):
+    return str(match.get("paid") or "0") in ("1", "True")
+

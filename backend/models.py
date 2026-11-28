@@ -44,6 +44,12 @@ MATCH_REJECTED = "rejected"
 MATCH_DONE = "done"
 MATCH_STATUSES = [MATCH_REQUESTED, MATCH_ACCEPTED, MATCH_REJECTED, MATCH_DONE]
 
+# --- simulated payments: generic method names only, nothing is ever charged ---
+PAY_CASH = "cash"
+PAY_TRANSFER = "transfer"
+PAY_CARD_DEMO = "card_demo"
+PAYMENT_METHODS = [PAY_CASH, PAY_TRANSFER, PAY_CARD_DEMO]
+
 # --- diet columns, shared by `ingredients` (1 = safe) and `users` (1 = needed) ---
 # On `ingredients`: 1 means "safe for this diet".
 # On `users`: 1 means "this user needs this diet".

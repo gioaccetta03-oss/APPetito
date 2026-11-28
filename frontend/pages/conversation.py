@@ -16,6 +16,7 @@ from frontend import icons, session, timefmt
 from frontend.components.avatar import avatar_html
 from frontend.components.chat import chat_css, messages_html
 from frontend.components.header import header
+from frontend.components.payment_card import payment_card
 from frontend.components.post_card import type_label
 from frontend.distance import format_distance
 from frontend.i18n import t
@@ -198,7 +199,9 @@ def render_thread():
     if match is not None:
         # re-fetch everything on every tick: state may have changed
         post.update(queries.get_post_detail(post["id"]))
-        event_card(queries.get_match(match["id"]), now)
+        current_match = queries.get_match(match["id"])
+        event_card(current_match, now)
+        payment_card(current_match, post, user, now)
     # whatever arrives while the chat is open counts as read
     services.mark_conversation_read(conversation_id, user["id"], now=now)
     st.markdown(messages_html(queries.get_messages(conversation_id), user["id"], now),

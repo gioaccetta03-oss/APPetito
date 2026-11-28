@@ -12,6 +12,7 @@ from backend.models import (
     CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
+    PAYMENT_METHODS, PAY_CASH, PAY_TRANSFER, PAY_CARD_DEMO,
 )
 
 TS_FORMAT = queries.TS_FORMAT
@@ -355,3 +356,52 @@ def open_direct_conversation(user_id, other_id, now=None):
         "match_id": None, "seeker_id": user_id, "owner_id": other_id,
         "created_at": _now_str(now), "last_message_at": _now_str(now),
     })
+
+
+# --- simulated payment ----------------------------------------------------------
+# A demo only: no money moves and no card or bank details are ever asked for.
+
+_PAID_BY = {PAY_CASH: "in cash", PAY_TRANSFER: "by bank transfer", PAY_CARD_DEMO: "by card (demo)"}
+
+
+def _payable(match_id, user_id):
+    """(match, post) if `user_id` can still pay for this match, else ServiceError."""
+    match = queries.get_match(match_id)
+    if match is None or match["status"] not in (MATCH_ACCEPTED, MATCH_DONE):
+        raise ServiceError("Payment is only possible once the request is accepted.")
+    if str(match["requester_id"]) != str(user_id):
+        raise ServiceError("Only the person who asked can pay.")
+    post = queries.get_post_detail(match["post_id"])
+    if post is None or queries.post_price(post) <= 0:
+        raise ServiceError("This one is free: there is nothing to pay.")
+    if queries.is_paid(match):
+        raise ServiceError("This has already been paid.")
+    return match, post
+
+
+def choose_payment_method(match_id, user_id, method):
+    """The seeker picks how to pay. The owner sees the choice straight away."""
+    if method not in PAYMENT_METHODS:
+        raise ServiceError("Unknown payment method.")
+    _payable(match_id, user_id)
+    rows = db.update(MATCHES, {"id": match_id}, {"payment_method": method})
+    return rows[0] if rows else None
+
+
+def mark_paid(match_id, user_id, now=None, message=None):
+    """Record the (simulated) payment and say so in the chat. `message` lets
+    the page pass the sentence in the viewer's language."""
+    now = now or datetime.now()
+    match, post = _payable(match_id, user_id)
+    method = match.get("payment_method")
+    if method not in PAYMENT_METHODS:
+        raise ServiceError("Choose a payment method first.")
+    rows = db.update(MATCHES, {"id": match_id}, {"paid": 1, "paid_at": _now_str(now)})
+    conversation = queries.get_conversation_for_match(match_id)
+    if conversation:
+        if not message:
+            payer = queries.get_user(user_id)["name"].split()[0]
+            message = f"{payer} paid \u20ac{queries.post_price(post):.2f} {_PAID_BY[method]}"
+        send_message(conversation["id"], None, message, now=now)
+    return rows[0] if rows else None
+
