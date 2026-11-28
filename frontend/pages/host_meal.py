@@ -9,6 +9,7 @@ from frontend import session, timefmt
 from frontend.components import offer_form
 from frontend.components.header import header
 from frontend.i18n import t
+from ui.loading import tomato_spinner
 
 DAYS_AHEAD = 14
 MAX_SEATS = 20
@@ -71,12 +72,13 @@ if submitted:
         st.error(t("time_passed"))
     else:
         try:
-            services.create_meal_post(
-                user["id"], user["lat"], user["lng"], title, "", event_at,
-                st.session_state["meal_seats"], price,
-                {ingredient["id"]: 1.0 for ingredient in ingredients},
-                photo_urls=offer_form.save_photos(uploads, user["id"]), address_private=address, now=now,
-            )
+            with tomato_spinner(t("publishing")):
+                services.create_meal_post(
+                    user["id"], user["lat"], user["lng"], title, "", event_at,
+                    st.session_state["meal_seats"], price,
+                    {ingredient["id"]: 1.0 for ingredient in ingredients},
+                    photo_urls=offer_form.save_photos(uploads, user["id"]), address_private=address, now=now,
+                )
         except services.ServiceError as error:
             st.error(str(error))
         else:

@@ -9,6 +9,7 @@ from frontend import session, timefmt
 from frontend.components import offer_form
 from frontend.components.header import header
 from frontend.i18n import t
+from ui.loading import tomato_spinner
 
 DAYS_AHEAD = 14
 
@@ -65,16 +66,17 @@ if submitted:
         st.error(t("sealed_required"))
     else:
         try:
-            services.create_food_post(
-                user["id"], user["lat"], user["lng"], title, bag, quantity, price,
-                # good until the end of the earliest best-before day
-                datetime.combine(best_before, time(23, 59)),
-                {ingredient["id"]: 1.0 for ingredient in ingredients},
-                photo_urls=offer_form.save_photos(uploads, user["id"]), address_private=address,
-                pickup_start=datetime.combine(pickup_day, start_time),
-                pickup_end=datetime.combine(pickup_day, end_time),
-                bag_description=bag, best_before_note=best_before_note, now=now,
-            )
+            with tomato_spinner(t("publishing")):
+                services.create_food_post(
+                    user["id"], user["lat"], user["lng"], title, bag, quantity, price,
+                    # good until the end of the earliest best-before day
+                    datetime.combine(best_before, time(23, 59)),
+                    {ingredient["id"]: 1.0 for ingredient in ingredients},
+                    photo_urls=offer_form.save_photos(uploads, user["id"]), address_private=address,
+                    pickup_start=datetime.combine(pickup_day, start_time),
+                    pickup_end=datetime.combine(pickup_day, end_time),
+                    bag_description=bag, best_before_note=best_before_note, now=now,
+                )
         except services.ServiceError as error:
             st.error(str(error))
         else:
