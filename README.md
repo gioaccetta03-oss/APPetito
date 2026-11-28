@@ -155,6 +155,10 @@ keeps all existing data (one column also becomes optional) and is meant to be sa
 only). Dish photos: `scripts/seed_supabase.py` uploads `assets/photos/` to the public `photos`
 bucket when seeding an empty project.
 
+**Then** run `supabase/migration_005_co2_sourcing.sql` (adds `pn_category`/`approximation` and
+updates every ingredient's `co2_per_kg`/`co2_source` to real, downloaded Poore & Nemecek/OWID
+values -- see `docs/METHODOLOGY.md`; adds columns, updates rows, safe to run more than once).
+
 From then on, `streamlit run app.py` talks to Supabase instead of the CSVs.
 
 ## Deploy on Streamlit Community Cloud

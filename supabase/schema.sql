@@ -49,6 +49,8 @@ create table if not exists ingredients (
   nut_free smallint not null default 1,
   egg_free smallint not null default 1,
   co2_per_kg double precision not null default 0,
+  pn_category text,                        -- OWID "ghg-per-kg-poore" chart category this was taken from
+  approximation smallint not null default 0, -- 1 = pn_category is the closest match, not an exact one
   co2_source text  -- citation/assumption for co2_per_kg -- see docs/METHODOLOGY.md
 );
 

@@ -19,17 +19,25 @@ the receiver didn't have to buy or cook their own. We do not claim any
 further downstream effect (e.g. that the donor buys less next time).
 
 **CO2 per kg.** Each ingredient in `data/ingredients.csv` has a
-`co2_per_kg` figure and a `co2_source` note. Values are anchored to Poore &
-Nemecek (2018), the meta-analysis behind Our World in Data's food-emissions
-charts -- the same dataset the brief pointed us to. Because that dataset
-itself reports a wide range for several products depending on production
-system (e.g. publicly cited beef figures range from ~21 to 60+ kgCO2e/kg),
-we did not invent a single decimal precision we can't back up: ingredients
-we're reasonably confident sit in the right range are cited plainly;
-ingredients where we're not confident in the exact figure are marked
-`TODO verify exact figure` in `co2_source` rather than presented as settled.
-**We never invented a source** -- an unverified value keeps its original
-number and is flagged, per the brief's own instruction.
+`co2_per_kg` figure, which of OWID's `ghg-per-kg-poore` chart categories it
+was taken from (`pn_category`), whether that was an exact match or the
+closest available category (`approximation`), and a `co2_source` note.
+Every figure was downloaded directly from Our World in Data's
+`ghg-per-kg-poore.csv` (Poore & Nemecek, 2018) -- not typed from memory --
+and most ingredients map onto it exactly (Rice, Milk, Eggs, Tomatoes,
+Cheese, Apples, Dark Chocolate, ...). Where our ingredient has no category
+of its own (garlic, lentils, chickpeas, herbs, salmon, yogurt, cream,
+bread/pasta/breadcrumbs as wheat products, ...), the nearest OWID category
+is used instead and `approximation` is set to `1`, with the category named
+in `co2_source`. Beef has two OWID figures -- "beef herd" (99.48 kgCO2e/kg)
+and "dairy herd" (33.3 kgCO2e/kg, beef from culled dairy cows) -- we used
+"beef herd" since most retail beef comes from dedicated beef cattle, and
+said so in `co2_source`. Two ingredients (Butter, Olive Oil) are not in that
+chart at all; they keep their original, clearly-flagged demo estimate
+instead of a guessed number. **We never invented a figure** -- every real
+number came from the actual downloaded dataset, and the two that couldn't
+be found are marked `approximation` and explained, not presented as
+settled.
 
 **Weighted average, not a flat average.** A dish is rarely an even split of
 its ingredients -- "a little beef and a lot of rice" should mostly reflect
@@ -43,15 +51,17 @@ given" degrades gracefully into the simpler case rather than crashing or
 guessing. The Offer form lets you set each ingredient's relative share when
 creating a post (default: equal).
 
-Worked example (see `tests/test_impact.py`): a dish with 0.1 relative parts
-beef (27 kgCO2/kg) and 0.9 parts rice (4.3 kgCO2/kg):
+Worked example (the shape of the math, see `tests/test_impact.py` for the
+test case): a dish with 0.1 relative parts beef (beef herd, 99.48
+kgCO2/kg) and 0.9 parts rice (4.45 kgCO2/kg):
 
 ```
-weighted average = (27.0 * 0.1 + 4.3 * 0.9) / (0.1 + 0.9) = 6.57 kgCO2/kg
+weighted average = (99.48 * 0.1 + 4.45 * 0.9) / (0.1 + 0.9) = 13.95 kgCO2/kg
 ```
 
-versus a naive unweighted average of the two figures, 15.65 kgCO2/kg --
-more than double. The weighting matters.
+versus a naive unweighted average of the two figures, 51.97 kgCO2/kg --
+well over 3x. The weighting matters, and matters more the further apart
+two ingredients' footprints are.
 
 **Meals.** We count the impact of **one shared meal seat** using a flat
 assumption, `KG_PER_MEAL_PORTION = 0.4 kg` (a typical portion weight,
@@ -149,9 +159,11 @@ one with none of that, all else equal.
 
 ## Limitations, in one place
 
-- Several CO2 figures are a best estimate within a real published range,
-  not a single decimal we can personally vouch for -- see the `TODO verify`
-  notes in `data/ingredients.csv`.
+- Most CO2 figures are real, downloaded Poore & Nemecek/OWID values; the
+  ones that are a category stand-in rather than an exact match are marked
+  `approximation = 1` in `data/ingredients.csv`, with the category named.
+  Butter and Olive Oil aren't in OWID's per-kg chart at all and keep an
+  unsourced demo estimate instead -- also flagged.
 - `EUROS_PER_KG` and `KG_PER_MEAL_PORTION` are rough estimates, not cited
   figures.
 - The meal-impact assumption (one portion's worth, nothing more) is a

@@ -77,7 +77,9 @@ def test_marco_matches_the_profile_mockup(real_data):
     rating, count = queries.get_user_rating_stats("10")
     assert (round(rating, 1), count) == (4.9, 23)
     stats = queries.get_user_stats("10")
-    assert (stats["tables_hosted"], stats["guests"], round(stats["co2_kg"])) == (14, 41, 18)
+    # 18 before Task H's real Poore & Nemecek values (Mozzarella/Parmesan and
+    # Dark Chocolate both moved up a lot from their old unsourced estimates)
+    assert (stats["tables_hosted"], stats["guests"], round(stats["co2_kg"])) == (14, 41, 23)
     assert len(queries.get_user_photos("10")) == 6
     assert _by_title("Pasta night at my place")["meal"]["seats_left"] == "2"
 
