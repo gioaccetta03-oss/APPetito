@@ -204,10 +204,17 @@ def test_login_page_has_the_form_and_demo_notices():
     # both come pre-filled for the demo account
     assert at.text_input(key="login_email").value == queries.get_user("1")["email"]
     assert at.text_input(key="login_password").value
-    for key in ("forgot_btn", "signup_btn"):
-        at.button(key=key).click().run()
-        assert not at.exception and at.info
-        assert "user_id" not in at.session_state  # neither one signs anybody in
+    at.button(key="forgot_btn").click().run()
+    assert not at.exception and at.info
+    assert "user_id" not in at.session_state  # doesn't sign anybody in
+
+    at = _app()
+    at.run()
+    at.button(key="signup_btn").click().run()
+    assert not at.exception
+    assert "user_id" not in at.session_state  # the mock identification screen doesn't sign anybody in either
+    assert "signup_university" in {box.key for box in at.selectbox}
+    assert "signup_email" in {box.key for box in at.text_input}
 
 
 def test_whatever_is_typed_as_password_is_not_kept_after_login():

@@ -15,6 +15,7 @@ from frontend.theme import inject_global_css
 st.set_page_config(page_title=t("app_name"), page_icon="assets/tomato.png", layout="centered")
 
 home = st.Page("frontend/pages/home.py", title="Home", icon="\U0001f511", default=True, url_path="home")
+signup = st.Page("frontend/pages/signup.py", title="Sign up", icon="\U0001f6c2", url_path="signup")
 welcome = st.Page("frontend/pages/welcome.py", title="Welcome", icon="\U0001f345", url_path="welcome")
 feed = st.Page("frontend/pages/feed.py", title="Feed", icon="\U0001f4cb", url_path="feed")
 map_page = st.Page("frontend/pages/map.py", title="Map", icon="\U0001f5fa️", url_path="map")
@@ -30,7 +31,7 @@ public_profile = st.Page("frontend/pages/public_profile.py", title="Student", ic
 settings = st.Page("frontend/pages/settings.py", title="Settings", icon="⚙️", url_path="settings")
 
 current_page = st.navigation(
-    [home, welcome, feed, map_page, messages, profile, post_detail, offer, host_meal, give_food,
+    [home, signup, welcome, feed, map_page, messages, profile, post_detail, offer, host_meal, give_food,
      conversation, public_profile, settings],
     position="hidden",
 )

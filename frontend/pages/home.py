@@ -106,6 +106,5 @@ with st.container(key="login"):
     st.markdown(f'<div class="apt-divider"><span>{escape(t("new_here"))}</span></div>', unsafe_allow_html=True)
 
     with st.container(key="signup"):
-        signup = st.button(t("sign_up"), key="signup_btn", width="stretch")
-    if signup:
-        st.info(t("demo_no_signup"))
+        if st.button(t("sign_up"), key="signup_btn", width="stretch"):
+            st.switch_page("frontend/pages/signup.py")
