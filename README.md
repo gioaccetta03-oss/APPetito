@@ -88,6 +88,27 @@ always has to keep working. (The map tiles and fonts need internet; everything e
 "Tonight" meals move to tomorrow from 13:30, because requests must be accepted 6 hours ahead.
 Restart the app or use Settings -> Demo controls -> Reset demo data before presenting.
 
+### Open it on your phone
+
+Useful to show the demo on an actual phone instead of the laptop-centred frame.
+
+1. Start Streamlit listening on every network interface, not just `localhost`:
+   ```powershell
+   streamlit run app.py --server.address 0.0.0.0
+   ```
+2. Find your laptop's IPv4 address:
+   ```powershell
+   ipconfig
+   ```
+   Look for the "IPv4 Address" under your active adapter (Wi-Fi or Ethernet), e.g. `192.168.1.42`.
+3. On a phone connected to the **same Wi-Fi**, open `http://<that IPv4 address>:8501` in its
+   browser (e.g. `http://192.168.1.42:8501`).
+4. Windows will likely prompt to allow Python/Streamlit through the firewall the first time --
+   allow it (at least for private networks), or the phone won't be able to connect.
+5. If the campus Wi-Fi blocks device-to-device traffic (common on shared/eduroam-style
+   networks), use a phone hotspot instead: connect the laptop to the phone's hotspot, then
+   repeat step 2-3 (the laptop's IP will be on the hotspot's network this time).
+
 Run the tests:
 
 ```powershell
