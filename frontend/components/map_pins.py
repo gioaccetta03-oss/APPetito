@@ -25,7 +25,9 @@ def _center_icon(lat, lng, color, symbol, selected):
     html = (
         f'<svg width="{size}" height="{size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">'
         f'<circle cx="20" cy="20" r="18" fill="{color}" stroke="#fff" stroke-width="2.5"/>'
-        f'<g transform="translate(0,2) scale(0.78)">{symbol}</g></svg>'
+        # scale about the badge's own centre (20,20), not the SVG origin --
+        # scaling from (0,0) would drag the glyph up and to the left
+        f'<g transform="translate(4.4,4.4) scale(0.78)">{symbol}</g></svg>'
     )
     return folium.Marker(
         location=[lat, lng],
