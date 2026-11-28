@@ -2,6 +2,8 @@
 from datetime import datetime, timedelta
 from math import exp
 
+import pytest
+
 from backend import scoring
 
 PASTA = {"gluten_free": "0", "vegan": "1", "vegetarian": "1", "lactose_free": "1",
@@ -57,7 +59,8 @@ def test_waste_priority_scales_with_quantity():
 
 
 def test_weights_sum_to_one():
-    assert abs(sum(scoring.WEIGHTS.values()) - 1.0) < 1e-9
+    for weights in (scoring.WEIGHTS_MEAL, scoring.WEIGHTS_FOOD):
+        assert abs(sum(weights.values()) - 1.0) < 1e-9
 
 
 def test_match_score_in_range_and_has_all_components():
@@ -69,7 +72,7 @@ def test_match_score_in_range_and_has_all_components():
     score, components = scoring.match_score(seeker, owner, post, now, owner_rating=4.5, owner_rating_count=10)
 
     assert 0 <= score <= 100
-    assert set(components) == set(scoring.WEIGHTS)
+    assert set(components) == set(scoring.WEIGHTS_FOOD) == {"distance", "rating", "timing"}
     assert all(0 <= value <= 1 for value in components.values())
 
 
@@ -111,3 +114,48 @@ def test_nearby_compatible_rated_offer_beats_far_unrelated_one():
     bad_score, _ = scoring.match_score(seeker, bad_owner, post, now, owner_rating=2.0, owner_rating_count=20)
 
     assert good_score > bad_score
+
+
+_NOW = datetime(2026, 1, 1, 12, 0, 0)
+_SEEKER = {"lat": "48.1173", "lng": "-1.6778", "interests": "cooking;hiking", "languages": "en;fr"}
+_OWNER = {"lat": "48.1210", "lng": "-1.6705", "interests": "cooking;chess;music", "languages": "fr"}
+
+
+def _score(kind, seeker=_SEEKER, owner=_OWNER):
+    when = {"event_at": _NOW + timedelta(hours=30)} if kind == "meal" else {"expiry_at": _NOW + timedelta(hours=30)}
+    return scoring.match_score(seeker, owner, {"kind": kind, **when}, _NOW,
+                               owner_rating=4.5, owner_rating_count=6, community_mean_rating=4.0)
+
+
+def test_food_score_ignores_interests_and_language():
+    nothing_in_common = {**_OWNER, "interests": "opera", "languages": "ja"}
+    everything_in_common = {**_OWNER, "interests": _SEEKER["interests"], "languages": _SEEKER["languages"]}
+    assert _score("food", owner=nothing_in_common) == _score("food", owner=everything_in_common)
+    # ...while for a meal the same change does matter
+    assert _score("meal", owner=nothing_in_common)[0] < _score("meal", owner=everything_in_common)[0]
+
+
+def test_meal_score_is_unchanged_regression():
+    """Value recorded with the single weight set, before food got its own."""
+    score, components = _score("meal")
+    assert score == 77.1
+    assert set(components) == set(scoring.WEIGHTS_MEAL) == {"distance", "interests", "language", "rating", "timing"}
+
+
+def test_food_weights_keep_the_meal_proportions():
+    food, meal = scoring.WEIGHTS_FOOD, scoring.WEIGHTS_MEAL
+    assert abs(food["distance"] / food["timing"] - meal["distance"] / meal["timing"]) < 1e-9
+    assert abs(food["rating"] / food["timing"] - meal["rating"] / meal["timing"]) < 1e-9
+
+
+@pytest.mark.parametrize("kind", ["food", "meal"])
+def test_scores_stay_between_0_and_100(kind):
+    twin = {**_SEEKER}
+    stranger = {"lat": "40.0", "lng": "3.0", "interests": "", "languages": ""}
+    for owner, rating in ((twin, 5.0), (stranger, 1.0)):
+        for hours in (-5, 0, 1, 100, 500):
+            when = {"event_at": _NOW + timedelta(hours=hours), "expiry_at": _NOW + timedelta(hours=hours)}
+            score, _ = scoring.match_score(_SEEKER, owner, {"kind": kind, **when}, _NOW,
+                                           owner_rating=rating, owner_rating_count=500)
+            assert 0 <= score <= 100
+

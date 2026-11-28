@@ -13,16 +13,31 @@ EARTH_RADIUS_KM = 6371.0
 # used by frontend/filters.py), never a component of the score below -- an
 # incompatible dish isn't "scored lower", it's excluded entirely.
 
-# Weights for the overall matching score. They MUST sum to 1 -- see
+# Weights for the overall matching score. Each set MUST sum to 1 -- see
 # tests/test_scoring.py::test_weights_sum_to_one. Every component below is
 # normalised to 0..1 before being weighted, so the final score is 0..100.
-WEIGHTS = {
+#
+# A meal is a social evening, so who you'd be sitting with matters.
+WEIGHTS_MEAL = {
     "distance": 0.25,    # closer is better (exponential decay, see DISTANCE_SCALE_KM)
     "interests": 0.15,   # shared interests (overlap coefficient, see _overlap_coefficient)
     "language": 0.10,    # at least one shared language
     "rating": 0.20,      # owner's rating, Bayesian-shrunk toward the community mean
-    "timing": 0.30,      # food: how urgent the expiry is / meal: how soon it is
+    "timing": 0.30,      # how soon the meal is
 }
+# Food to rescue is a short pick-up: shared interests and language don't count.
+# The other three keep their meal proportions (25 : 20 : 30), rescaled to 1.
+_FOOD_COMPONENTS = ("distance", "rating", "timing")
+WEIGHTS_FOOD = {
+    key: WEIGHTS_MEAL[key] / sum(WEIGHTS_MEAL[k] for k in _FOOD_COMPONENTS)
+    for key in _FOOD_COMPONENTS
+}
+
+
+def weights_for(kind):
+    """The weight set for a post of this kind ("food" or "meal")."""
+    return WEIGHTS_FOOD if kind == "food" else WEIGHTS_MEAL
+
 
 # Distance decays exponentially rather than linearly: most students in our
 # seed data live within ~2km of each other (Rennes centre), with a couple
@@ -165,7 +180,8 @@ def match_score(seeker, owner, post, now, owner_rating=None, owner_rating_count=
     Returns (score, components) where components is a dict of the 0..1
     sub-scores that make up the final number -- used for the "why this
     match?" breakdown shown in the UI. Diet/allergy compatibility is never
-    part of this score -- see the module docstring note above WEIGHTS.
+    part of this score -- see the note above the weight sets.
+    `components` only holds the parts used for this kind of post.
     """
     distance_km = haversine_km(seeker["lat"], seeker["lng"], owner["lat"], owner["lng"])
     distance_score = exp(-distance_km / DISTANCE_SCALE_KM)
@@ -191,5 +207,7 @@ def match_score(seeker, owner, post, now, owner_rating=None, owner_rating_count=
         "rating": rating_score,
         "timing": timing_score,
     }
-    score = sum(WEIGHTS[key] * components[key] for key in WEIGHTS) * 100
+    weights = weights_for(post["kind"])
+    components = {key: components[key] for key in weights}
+    score = sum(weights[key] * components[key] for key in weights) * 100
     return round(score, 1), components

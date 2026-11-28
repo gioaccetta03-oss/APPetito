@@ -76,21 +76,29 @@ feed or excludes it entirely (`frontend/filters.py`); it's never degraded
 into "a slightly lower score." We kept it this way on purpose: a dish that's
 unsafe for someone's allergy shouldn't just rank lower, it shouldn't appear.
 
-**The five components, each normalised to 0..1, weighted, and summed to a
-0..100 score** (`backend/scoring.py::WEIGHTS`, checked to sum to 1 by
-`tests/test_scoring.py::test_weights_sum_to_one`):
+**Two weight sets, one per kind of post.** Every component is normalised to
+0..1, weighted, and summed to a 0..100 score. The two sets live in
+`backend/scoring.py` (`WEIGHTS_MEAL`, `WEIGHTS_FOOD`); each sums to 1, checked
+by `tests/test_scoring.py::test_weights_sum_to_one`.
 
-| Component | Weight | What it measures |
-|---|---|---|
-| Distance | 25% | How close the owner is |
-| Shared interests | 15% | Overlap between the seeker's and owner's interests |
-| Shared language | 10% | Whether they have a language in common |
-| Owner rating | 20% | The owner's review history, Bayesian-shrunk |
-| Timing | 30% | Food: how urgent the expiry is. Meal: how soon it is |
+| Component | Meals | Food to rescue | What it measures |
+|---|---|---|---|
+| Distance | 25% | 33.3% | How close the owner is |
+| Shared interests | 15% | not used | Overlap between the seeker's and owner's interests |
+| Shared language | 10% | not used | Whether they have a language in common |
+| Owner rating | 20% | 26.7% | The owner's review history, Bayesian-shrunk |
+| Timing | 30% | 40% | Food: how urgent the expiry is. Meal: how soon it is |
 
-The post detail page's "Why this match?" panel shows each row's weight and
-exactly how many of the final 100 points it contributed
-(`weight * value * 100`), so any score can be explained live on stage.
+**Why they differ.** A meal is an evening at someone's table, so what you have in
+common with the host matters. Picking up food is a short hand-over: whether you
+share hobbies or a language shouldn't decide which food gets rescued first. For
+food we drop those two and keep the other three in the same proportions
+(25 : 20 : 30), rescaled to add up to 1 -- we did not invent new priorities.
+
+The post detail page's "Why this match?" panel shows only the components used
+for that kind of post, with each row's weight and exactly how many of the final
+100 points it contributed (`weight * value * 100`), so any score can be
+explained live on stage.
 
 **Distance: exponential decay, 2km scale.** Our seed data clusters most
 students within about 2km of Rennes centre, with a couple of commuter

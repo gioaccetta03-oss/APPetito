@@ -153,7 +153,7 @@ if not is_own_post:
         community_mean_rating=queries.get_community_mean_rating(),
     )
     with st.container(key="detail_score"):
-        render_score_breakdown(score, components)
+        render_score_breakdown(score, components, kind)
 
 # --- approximate area ------------------------------------------------------------
 with st.container(key="detail_area"):

@@ -94,6 +94,7 @@ with st.container(key="setgroup_about"):
     st.subheader(t("set_about"))
     st.write(f"**{t('app_name')}** -- {t('tagline')}")
     st.caption("Food safety: only sealed/packaged items can be offered as food posts.")
+    st.caption(t("score_about"))
     st.caption(
         "Matching methodology: see docs/METHODOLOGY.md in the repository for the "
         "full breakdown of the CO2 and match-score calculations, their "
