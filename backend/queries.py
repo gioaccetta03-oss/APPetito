@@ -233,6 +233,29 @@ def get_user_impact(user_id):
     return impact.total_impact(weights, ingredient_lists)
 
 
+def user_total_impact(user_id):
+    """(kg_saved, kg_co2_avoided, euros_saved) for everything this user is
+    personally responsible for in a completed match -- as the host who gave
+    it, or as the guest/seeker who received it. Each match counts once, even
+    for the host of their own request (which can't happen) -- this is the one
+    number to show for "my impact" anywhere on a profile; never add it to
+    get_user_stats()'s or get_user_impact()'s own total, or a match would be
+    counted twice.
+    """
+    weights, ingredient_lists = [], []
+    for match in _completed_matches():
+        post = get_post(match["post_id"])
+        if post is None:
+            continue
+        if match["requester_id"] != user_id and post["user_id"] != user_id:
+            continue
+        pair = _impact_inputs_for_match(match)
+        if pair:
+            weights.append(pair[0])
+            ingredient_lists.append(pair[1])
+    return impact.total_impact(weights, ingredient_lists)
+
+
 # --- reviews waiting to be written, and "moments" -----------------------------
 
 def meal_type(post_detail):

@@ -103,8 +103,9 @@ def _about(person):
 
 def _stats(person_id):
     stats = queries.get_user_stats(person_id)
+    _kg, co2_kg, _euros = queries.user_total_impact(person_id)
     cells = [(stats["tables_hosted"], "tables_hosted"), (stats["guests"], "guests_stat"),
-             (f"{stats['co2_kg']:.0f} kg" if stats["co2_kg"] >= 10 else f"{stats['co2_kg']:.1f} kg", "co2_saved")]
+             (f"{co2_kg:.1f} kg", "co2_saved")]
     html = "".join(f'<div class="apt-stat"><b>{value}</b><span>{escape(t(key))}</span></div>'
                    for value, key in cells)
     st.markdown(f'<div class="apt-stats">{html}</div>', unsafe_allow_html=True)

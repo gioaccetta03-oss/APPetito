@@ -52,4 +52,4 @@ with st.expander(t("my_requests")):
             st.switch_page("frontend/pages/conversation.py")
 
 with st.expander(t("personal_impact")):
-    render_impact_metrics(*queries.get_user_impact(user["id"]))
+    render_impact_metrics(*queries.user_total_impact(user["id"]))
