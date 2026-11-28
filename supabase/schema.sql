@@ -105,7 +105,7 @@ create table if not exists matches (
   requested_at timestamp not null default now(),
   responded_at timestamp,
   paid smallint not null default 0,  -- simulated payment: 1 = marked as paid
-  payment_method text,               -- 'cash' | 'transfer' | 'card_demo'
+  payment_method text,               -- 'transfer' | 'card_demo'
   paid_at timestamp
 );
 

@@ -12,7 +12,7 @@ from backend.models import (
     CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
     STATUS_OPEN, STATUS_MATCHED, KIND_FOOD, KIND_MEAL,
     MATCH_ACCEPTED, MATCH_REQUESTED, MATCH_REJECTED, MATCH_DONE,
-    PAYMENT_METHODS, PAY_CASH, PAY_TRANSFER, PAY_CARD_DEMO,
+    PAYMENT_METHODS, PAY_TRANSFER, PAY_CARD_DEMO,
 )
 
 TS_FORMAT = queries.TS_FORMAT
@@ -361,7 +361,7 @@ def open_direct_conversation(user_id, other_id, now=None):
 # --- simulated payment ----------------------------------------------------------
 # A demo only: no money moves and no card or bank details are ever asked for.
 
-_PAID_BY = {PAY_CASH: "in cash", PAY_TRANSFER: "by bank transfer", PAY_CARD_DEMO: "by card (demo)"}
+_PAID_BY = {PAY_TRANSFER: "by bank transfer", PAY_CARD_DEMO: "by card (demo)"}
 
 
 def _payable(match_id, user_id):

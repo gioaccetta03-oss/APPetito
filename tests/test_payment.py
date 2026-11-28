@@ -44,18 +44,18 @@ def test_no_payment_while_pending_or_declined(status_change):
     if status_change:
         services.decline_request(match_id, now=NOW)
     with pytest.raises(services.ServiceError):
-        services.choose_payment_method(match_id, "1", "cash")
+        services.choose_payment_method(match_id, "1", "transfer")
 
 
 def test_payment_rules():
     match_id, _ = _paid_request()
     with pytest.raises(services.ServiceError):   # the owner can't pay for the guest
-        services.choose_payment_method(match_id, "2", "cash")
+        services.choose_payment_method(match_id, "2", "transfer")
     with pytest.raises(services.ServiceError):   # unknown method
         services.choose_payment_method(match_id, "1", "cheque")
     with pytest.raises(services.ServiceError):   # no method chosen yet
         services.mark_paid(match_id, "1", now=NOW)
-    services.choose_payment_method(match_id, "1", "cash")
+    services.choose_payment_method(match_id, "1", "transfer")
     services.mark_paid(match_id, "1", now=NOW)
     with pytest.raises(services.ServiceError):   # only once
         services.mark_paid(match_id, "1", now=NOW)
@@ -66,7 +66,7 @@ def test_payment_rules():
 def test_free_offer_has_nothing_to_pay():
     match_id, _ = _paid_request(price=0)
     with pytest.raises(services.ServiceError):
-        services.choose_payment_method(match_id, "1", "cash")
+        services.choose_payment_method(match_id, "1", "transfer")
 
 
 def _chat(conversation_id, user_id="1"):

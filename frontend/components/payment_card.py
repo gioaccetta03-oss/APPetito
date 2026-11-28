@@ -9,15 +9,13 @@ from html import escape
 import streamlit as st
 
 from backend import queries, services
-from backend.models import MATCH_ACCEPTED, MATCH_DONE, PAY_CASH, PAYMENT_METHODS
+from backend.models import MATCH_ACCEPTED, MATCH_DONE, PAYMENT_METHODS
 from frontend import timefmt
 from frontend.i18n import t
 from frontend.theme import FONT_DISPLAY, active_colors
 
 
 def method_label(method, kind):
-    if method == PAY_CASH:
-        return t("pay_cash_meal" if kind == "meal" else "pay_cash_food")
     return t(f"pay_{method}")
 
 
@@ -95,7 +93,7 @@ def _payer_controls(match, user, kind, amount, payer, method, now):
     if chosen and chosen != method:
         services.choose_payment_method(match["id"], user["id"], chosen)
         method = chosen
-    label = t("pay_mark_paid" if method == PAY_CASH else "pay_now_demo")
+    label = t("pay_now_demo")
     with st.container(key="pay_cta"):
         if st.button(label, key="pay_btn", disabled=not method, width="stretch"):
             try:
