@@ -34,6 +34,37 @@ TABLE_ORDER = [
 ]
 
 
+PHOTO_PREFIX = "assets/photos/"
+BUCKET = "photos"
+
+
+def upload_photos(client, rows):
+    """Upload the dish photos named in these rows to the public bucket and point
+    the rows at their public URLs. If an upload fails, the repo path is kept
+    (it still works, because the files ship with the app)."""
+    urls = {}
+
+    def public_url(path):
+        if not path.startswith(PHOTO_PREFIX) or not (ROOT / path).is_file():
+            return path
+        if path not in urls:
+            name = Path(path).name
+            try:
+                client.storage.from_(BUCKET).upload(
+                    name, (ROOT / path).read_bytes(),
+                    {"content-type": "image/jpeg", "upsert": "true"})
+                urls[path] = client.storage.from_(BUCKET).get_public_url(name)
+            except Exception as error:  # e.g. the bucket doesn't exist yet
+                print(f"  could not upload {name}: {error}")
+                urls[path] = path
+        return urls[path]
+
+    for row in rows:
+        for column in ("photo_url", "url", "photos"):
+            if row.get(column):
+                row[column] = ";".join(public_url(part) for part in row[column].split(";"))
+
+
 def load_csv_rows(table):
     path = DATA_DIR / f"{table}.csv"
     with open(path, newline="", encoding="utf-8") as f:
@@ -60,6 +91,7 @@ def main():
         if not rows:
             print(f"{table}: nothing to seed")
             continue
+        upload_photos(client, rows)
         # a bulk insert needs the same keys in every row: group rows by shape
         shapes = {}
         for row in rows:

@@ -12,7 +12,7 @@ import streamlit as st
 
 from backend import calendar_export, demo_bot, geo, queries, scoring, services
 from backend import photos as photo_storage
-from frontend import icons, session, timefmt
+from frontend import icons, photos, session, timefmt
 from frontend.components.avatar import avatar_html
 from frontend.components.chat import chat_css, messages_html
 from frontend.components.header import header
@@ -126,6 +126,10 @@ def event_card(current_match, now):
             f'<span class="apt-tag-{kind}">{escape(tag)}</span></div>',
             unsafe_allow_html=True,
         )
+        if photos.is_real_photo(post.get("photo_url")):
+            src = escape(photos.image_src(post["photo_url"], photos.FALLBACK_POST))
+            st.markdown(f'<div><img alt="" src="{src}" style="width:100%;height:4.5rem;object-fit:cover;'
+                        f'border-radius:16px;display:block;"/></div>', unsafe_allow_html=True)
         if kind == "meal":
             _row("clock", timefmt.day_time(post["event_at"], now))
         else:

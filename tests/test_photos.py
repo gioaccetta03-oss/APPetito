@@ -50,7 +50,8 @@ def test_save_photo_writes_to_local_uploads_in_csv_mode(tmp_path, monkeypatch):
 def test_seed_photo_paths_exist_on_disk():
     """A blank photo is fine (initials / illustration are shown); a path must exist."""
     found = 0
-    for table, column in (("users", "photo_url"), ("posts", "photo_url"), ("reviews", "photos")):
+    for table, column in (("users", "photo_url"), ("posts", "photo_url"), ("reviews", "photos"),
+                          ("post_photos", "url")):
         with open(REPO_ROOT / "data" / f"{table}.csv", newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 for path in filter(None, (row.get(column) or "").split(";")):

@@ -380,7 +380,8 @@ def get_user_photos(user_id):
         photos += get_post_photos(post)
     for review in db.get(REVIEWS, {"reviewer_id": user_id}):
         photos += review_photos(review)
-    return list(dict.fromkeys(photos))
+    # real pictures first, placeholder tiles after them
+    return sorted(dict.fromkeys(photos), key=lambda url: url.startswith("assets/placeholders/"))
 
 
 # --- offers ------------------------------------------------------------------

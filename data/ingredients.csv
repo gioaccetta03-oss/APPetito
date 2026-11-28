@@ -28,3 +28,7 @@ id,name,gluten_free,vegan,vegetarian,lactose_free,halal,nut_free,egg_free,co2_pe
 27,Parmesan,1,0,0,0,1,1,1,21.0,"estimate for the demo, not yet sourced -- TODO verify (taken equal to cheese)"
 28,Chili,1,1,1,1,1,1,1,0.5,"estimate for the demo, not yet sourced -- TODO verify"
 29,Apple,1,1,1,1,1,1,1,0.4,"estimate for the demo, not yet sourced -- TODO verify"
+30,Breadcrumbs,0,1,1,1,1,1,1,1.4,"estimate for the demo, not sourced -- TODO verify"
+31,Wheat Flour,0,1,1,1,1,1,1,1.4,"estimate for the demo, not sourced -- TODO verify"
+32,Cream,1,0,1,0,1,1,1,7.0,"estimate for the demo, not sourced -- TODO verify"
+33,Dark Chocolate,1,0,1,0,1,0,1,19.0,"estimate for the demo, not sourced -- TODO verify (may contain milk and nut traces: flagged conservatively)"

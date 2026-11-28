@@ -17,13 +17,17 @@ def resolve(photo_url, fallback):
         return fallback
     if photo_url.startswith("http://") or photo_url.startswith("https://"):
         return photo_url
-    return str(REPO_ROOT / photo_url)
+    path = REPO_ROOT / photo_url
+    return str(path) if path.is_file() else fallback  # a missing file never breaks a page
 
 
 def is_real_photo(photo_url):
-    """An upload or a web URL -- generated placeholder art doesn't count."""
+    """An upload, a dish photo or a web URL -- generated placeholder art doesn't
+    count, and neither does a local file that is missing."""
     url = photo_url or ""
-    return url.startswith("http") or "assets/uploads/" in url
+    if url.startswith("http"):
+        return True
+    return url.startswith(("assets/uploads/", "assets/photos/")) and (REPO_ROOT / url).is_file()
 
 
 def render_avatar(photo_url, width=48):

@@ -12,7 +12,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from backend import geo
-from frontend import filters, icons, session
+from frontend import filters, icons, photos, session
 from frontend.components.header import header
 from frontend.components.map_pins import offer_pin, selected_id_from_tooltip, user_dot
 from frontend.components.post_card import open_detail, time_text, type_label
@@ -165,6 +165,9 @@ with st.container(key="mapcard"):
         art_color = colors["leaf"] if kind == "meal" else colors["tomato"]
         tile = colors["pale_green"] if kind == "meal" else colors["pale_red"]
         art = (icons.bowl_icon if kind == "meal" else icons.tub_icon)(size=44, color=art_color)
+        if photos.is_real_photo(post.get("photo_url")):
+            src = escape(photos.image_src(post["photo_url"], photos.FALLBACK_POST))
+            art = f'<img alt="" src="{src}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;"/>'
         details = [time_text(post, now)]
         if kind == "meal":
             details.append(t("seats_short", n=post["meal"]["seats_left"]))

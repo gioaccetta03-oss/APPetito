@@ -22,3 +22,6 @@ post_id,event_at,seats_total,seats_left,price_eur
 23,day-1 19:30,4,3,0
 24,day-5 12:30,4,3,0
 26,next(13:30) 20:00,4,2,0
+28,day+1 20:00,5,5,0
+29,day+1 19:30,6,6,3.0
+30,day+2 18:00,6,6,0

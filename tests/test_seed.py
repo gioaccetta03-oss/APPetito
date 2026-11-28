@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from backend import db, queries, seed_dates, services
+from backend import db, queries, scoring, seed_dates, services
 from backend.models import ALL_TABLES
+from frontend import photos as photo_helpers
 
 ROOT = Path(__file__).resolve().parent.parent
 APP_PY = str(ROOT / "app.py")
@@ -122,3 +123,37 @@ def test_every_page_runs_on_the_real_demo_data(real_data, page):
     at.session_state["selected_conversation_id"] = "1"
     at.switch_page(f"frontend/pages/{page}.py").run()
     assert not at.exception
+
+
+@pytest.mark.parametrize("title, cook, photos", [
+    ("Pasta al forno night", "10", 2),
+    ("Sicilian arancini night", "13", 2),
+    ("Bign\u00e9 and chocolate evening", "12", 2),
+    ("Five kinds of tomatoes from the market", "6", 1),
+])
+def test_dish_offers_have_photos_ingredients_and_show_on_the_cooks_profile(real_data, title, cook, photos):
+    post = _by_title(title)
+    urls = queries.get_post_photos(post)
+    assert post["user_id"] == cook and len(urls) == photos and post["ingredients"]
+    assert all((ROOT / url).is_file() and (ROOT / url).stat().st_size < 300_000 for url in urls)
+    grid = queries.get_user_photos(cook)
+    assert set(urls) <= set(grid)
+    assert not grid[0].startswith("assets/placeholders/")  # real pictures first
+
+
+def test_diet_flags_of_the_new_dishes(real_data):
+    def allergens(title):
+        return set(scoring.dish_allergens(_by_title(title)["ingredients"]))
+
+    assert allergens("Sicilian arancini night") == {"gluten", "lactose"}
+    assert {"gluten", "lactose", "eggs"} <= allergens("Bign\u00e9 and chocolate evening")
+    assert allergens("Five kinds of tomatoes from the market") == set()
+    assert scoring.dish_diets(_by_title("Sicilian arancini night")["ingredients"])["vegetarian"]
+
+
+def test_a_missing_photo_file_falls_back_instead_of_breaking():
+    missing = "assets/photos/not-there.jpg"
+    assert not photo_helpers.is_real_photo(missing)
+    assert photo_helpers.resolve(missing, photo_helpers.FALLBACK_POST) == photo_helpers.FALLBACK_POST
+    assert photo_helpers.image_src(missing, photo_helpers.FALLBACK_POST).startswith("data:image/png")
+

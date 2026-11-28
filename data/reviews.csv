@@ -30,7 +30,7 @@ id,match_id,reviewer_id,reviewee_id,rating,comment,created_at,photos
 29,47,7,11,4,Everything was fresh and ready to go.,day-36 12:00,
 30,48,9,11,5,"Super kind, easy pick-up.",day-43 12:00,
 31,49,13,11,5,Everything was fresh and ready to go.,day-50 12:00,
-32,52,13,12,5,"Best lasagna of my Erasmus. Came alone, left with four new friends.",now-2h,assets/placeholders/moment_1.png;assets/placeholders/moment_2.png;assets/placeholders/moment_3.png
+32,52,13,12,5,"Best Sunday of my Erasmus: a long lunch, then we all dipped bigné. Came alone, left with four new friends.",now-2h,assets/photos/bigne_1.jpg;assets/photos/bigne_2.jpg;assets/photos/bigne_3.jpg
 33,53,1,8,5,,day-4 20:30,
 34,54,2,13,5,Friendly and on time.,day-11 12:00,
 35,55,3,13,5,Friendly and on time.,day-17 12:00,

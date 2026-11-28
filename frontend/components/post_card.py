@@ -161,7 +161,7 @@ def _band_html(post, score):
     style = f"background-color:{background};"
     photo_url = post.get("photo_url") or ""
     if photos.is_real_photo(photo_url):
-        style += f'background-image:url("{photos.image_src(photo_url, photos.FALLBACK_POST)}");'
+        style += f'background-image:url("{photos.image_src(photo_url, photos.FALLBACK_POST)}");min-height:11rem;'
         art = ""
 
     pills = f'<span class="apt-pill {kind}">{escape(type_label(post))}</span>'
