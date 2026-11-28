@@ -2,7 +2,7 @@
 """Read-only helpers: load and join data for the pages. No writes here -- see services.py."""
 from datetime import datetime
 
-from backend import db, impact
+from backend import db, impact, scoring
 from backend.models import (
     USERS, INGREDIENTS, POSTS, FOOD, MEALS, POST_INGREDIENT, MATCHES, REVIEWS,
     CONVERSATIONS, MESSAGES, REVIEW_LIKES, FOLLOWS, POST_PHOTOS,
@@ -254,6 +254,69 @@ def user_total_impact(user_id):
             weights.append(pair[0])
             ingredient_lists.append(pair[1])
     return impact.total_impact(weights, ingredient_lists)
+
+
+def get_connections(user_id):
+    """Everyone this user has shared a completed match with, either side --
+    "My Network" on the profile. One entry per other person, with how many
+    times they've exchanged, how much CO2 that saved together (same
+    per-match impact as user_total_impact(), just grouped by partner instead
+    of summed), their last shared item, and any shared interests. Sorted by
+    number of exchanges, most first.
+    """
+    by_other = {}
+    for match in _completed_matches():
+        post = get_post(match["post_id"])
+        if post is None:
+            continue
+        owner_id, requester_id = post["user_id"], match["requester_id"]
+        if owner_id == user_id:
+            other_id = requester_id
+        elif requester_id == user_id:
+            other_id = owner_id
+        else:
+            continue
+        if other_id == user_id:
+            continue
+        entry = by_other.setdefault(other_id, {
+            "exchanges": 0, "weights": [], "ingredient_lists": [], "last_at": None, "last_title": None,
+        })
+        entry["exchanges"] += 1
+        pair = _impact_inputs_for_match(match)
+        if pair:
+            entry["weights"].append(pair[0])
+            entry["ingredient_lists"].append(pair[1])
+        detail = get_post_detail(match["post_id"])
+        when = (detail or {}).get("event_at") or (detail or {}).get("expiry_at") or parse_ts(match["requested_at"])
+        if entry["last_at"] is None or when > entry["last_at"]:
+            entry["last_at"] = when
+            entry["last_title"] = post["title"]
+
+    user = get_user(user_id)
+    user_interests = {part for part in str((user or {}).get("interests") or "").split(";") if part}
+
+    connections = []
+    for other_id, entry in by_other.items():
+        other = get_user(other_id)
+        if other is None:
+            continue
+        _kg, co2_kg, _euros = impact.total_impact(entry["weights"], entry["ingredient_lists"])
+        rating, rating_count = get_user_rating_stats(other_id)
+        other_interests = {part for part in str(other.get("interests") or "").split(";") if part}
+        distance_km = scoring.haversine_km(user["lat"], user["lng"], other["lat"], other["lng"])
+        connections.append({
+            "user": other,
+            "exchanges": entry["exchanges"],
+            "co2_kg": co2_kg,
+            "rating": rating,
+            "rating_count": rating_count,
+            "distance_km": distance_km,
+            "last_title": entry["last_title"],
+            "last_at": entry["last_at"],
+            "shared_interests": sorted(user_interests & other_interests),
+        })
+    connections.sort(key=lambda c: c["exchanges"], reverse=True)
+    return connections
 
 
 # --- reviews waiting to be written, and "moments" -----------------------------

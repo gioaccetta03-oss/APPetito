@@ -13,6 +13,7 @@ from backend import queries
 from frontend import navigation_history, session
 from frontend.components.header import header
 from frontend.components.impact_metrics import render_impact_metrics
+from frontend.components.network import render_network
 from frontend.components.post_card import open_detail
 from frontend.components.profile_view import render_profile
 from frontend.i18n import t
@@ -27,6 +28,7 @@ if st.session_state.pop("just_published", False):
     st.balloons()
 
 render_profile(user, user)
+render_network(user)
 
 with st.expander(t("my_offers")):
     posts = queries.get_user_posts(user["id"])
