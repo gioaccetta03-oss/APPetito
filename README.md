@@ -4,6 +4,11 @@ Student food-matching app: book a seat at someone's dinner or pick up food befor
 Results are ranked by a personalised match score, with an impact tracker for food and CO2 saved.
 ENSAI Hackathon 2026.
 
+## Demo & pitch
+
+- ▶️ [Demo video](docs/APPetito_demo.mp4)
+- 📊 [Pitch deck](docs/APPetito_pitch.pdf)
+
 ## What it does
 
 The first page has the logo and a login form. There is a single demo account: **Log in** always signs
