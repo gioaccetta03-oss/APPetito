@@ -61,3 +61,4 @@ id,post_id,requester_id,status,requested_at,responded_at,paid,payment_method,pai
 60,26,9,accepted,now-5h,now-4h,0,,
 61,26,13,requested,now-2h,,0,,
 62,27,2,requested,now-26h,,0,,
+63,8,1,accepted,now-45m,now-40m,0,,

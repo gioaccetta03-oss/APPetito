@@ -4,7 +4,7 @@ id,user_id,kind,title,description,status,sealed_packaged,lat,lng,created_at,phot
 5,5,food,Gluten-free rice crackers,Unopened bag of gluten-free rice crackers,open,1,48.1090,-1.6810,day-1 12:00,,,,,,,
 6,6,food,Five kinds of tomatoes from the market,"Big, ripe heirloom tomatoes: red, yellow and dark. Too many for one person.",open,1,48.1195,-1.6650,day-1 12:00,assets/photos/tomatoes.jpg,,,Five large tomatoes of different varieties,Best within two days,,
 7,7,food,Milk (2 cartons),Two sealed cartons of milk I will not use in time,open,1,48.1320,-1.6930,day-1 12:00,,,,,,,
-8,8,food,Unopened almond butter jar,Sealed jar of almond butter that contains nuts,open,1,48.1100,-1.6700,day-1 12:00,,,,,,,
+8,8,food,Unopened almond butter jar,Sealed jar of almond butter that contains nuts,matched,1,48.1100,-1.6700,day-1 12:00,,,,,,,
 9,9,food,Veggie box with carrots potatoes and onions,,closed,1,48.1230,-1.6740,day-4 10:00,,,,,,,
 11,8,food,Spare protein bars (unopened box),A sealed box of protein bars containing peanuts,open,1,48.1100,-1.6700,day-1 12:00,,,,,,,
 13,6,meal,Sunday dinner at mine,A home-cooked dinner for anyone who wants company,open,,48.1195,-1.6650,day-1 12:00,,,dinner,,,,

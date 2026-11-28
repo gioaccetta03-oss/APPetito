@@ -89,7 +89,8 @@ def test_demo_user_story(real_data):
     pending = queries.get_pending_reviews("1")
     assert [item["post"]["title"] for item in pending] == ["Curry & chat"]
     inbox = [item["other"]["name"].split()[0] for item in queries.get_inbox("1")]
-    assert inbox[:2] == ["Marco", "Sara"] and {"Anna", "Tom"} <= set(inbox)
+    # Tom's near the top: an accepted, still-unpaid request, to showcase the payment card.
+    assert inbox[:2] == ["Marco", "Tom"] and {"Anna", "Sara"} <= set(inbox)
     moment = queries.get_moments("1")[0]
     assert moment["reviewer"]["name"].startswith("Luca") and len(moment["photos"]) == 3 and moment["liked"]
     board = {item["post"]["title"]: item for item in queries.get_offer_board("1", datetime.now())}

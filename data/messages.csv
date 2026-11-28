@@ -11,3 +11,7 @@ id,conversation_id,sender_id,text,sent_at,read_at,photo_url
 10,4,1,"Picked up, thank you so much!",day-4 18:10,day-4 18:10,
 11,5,13,Hi Pedro! I'd like Pasta night 🙂,now-2h,now-2h,
 12,6,2,Hi Pedro! I'd like Fridge giveaway 🙂,now-26h,now-26h,
+13,7,,"Request accepted! Remember to meet in a common area on campus 🙂",now-40m,now-40m,
+14,7,8,Hi Pedro! I can meet at Ker Lann around 6pm today near the library entrance.,now-35m,now-35m,
+15,7,1,"6pm works for me, I'll be there. I'll bring exact change in case the card option doesn't work.",now-20m,now-20m,
+16,7,8,"Perfect, see you at the library entrance at 6!",now-10m,,
