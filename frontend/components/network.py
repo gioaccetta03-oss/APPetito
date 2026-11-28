@@ -12,6 +12,7 @@ import streamlit as st
 
 from backend import queries
 from frontend.components.avatar import avatar_html
+from frontend.components.network_graph import render_ego_graph
 from frontend.components.stars import stars_html
 from frontend.i18n import t
 from frontend.theme import FONT_DISPLAY, active_colors
@@ -56,7 +57,8 @@ def _css():
 
 def render_network(user):
     """Call on the user's own profile. `user` is the logged-in user."""
-    connections = queries.get_connections(user["id"])
+    network = queries.get_network(user["id"])
+    connections = network["direct"]
     _css()
     st.markdown(f'<div class="apt-network-title">{escape(t("my_network"))}</div>', unsafe_allow_html=True)
 
@@ -75,6 +77,10 @@ def render_network(user):
     if not connections:
         st.info(t("no_connections"))
         return
+
+    render_ego_graph(user, network)
+    if network["second_degree"]:
+        st.caption(t("second_degree_note"))
 
     cards = []
     for connection in connections[:MAX_CARDS_SHOWN]:
@@ -96,4 +102,5 @@ def render_network(user):
             f'<div>{chips}</div>'
             f'</div>'
         )
-    st.markdown(f'<div class="apt-network-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+    with st.expander(t("see_all_connections")):
+        st.markdown(f'<div class="apt-network-grid">{"".join(cards)}</div>', unsafe_allow_html=True)

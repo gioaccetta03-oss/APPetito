@@ -319,6 +319,36 @@ def get_connections(user_id):
     return connections
 
 
+def get_network(user_id, max_direct=8, max_second=6):
+    """The data for "My Network"'s ego-graph: `user_id` at the centre, their
+    direct connections (get_connections, capped), and a few second-degree
+    ones -- people a direct connection has exchanged with, who aren't the
+    user and aren't already a direct connection. Deterministic: both rings
+    are sorted by exchange count, so the layout is stable across runs.
+    """
+    direct = get_connections(user_id)[:max_direct]
+    direct_ids = {c["user"]["id"] for c in direct}
+
+    user = get_user(user_id)
+    seen_second = {}
+    for connector in direct:
+        for candidate in get_connections(connector["user"]["id"]):
+            other_id = candidate["user"]["id"]
+            if other_id == user_id or other_id in direct_ids:
+                continue
+            # the strongest link in, if this person is reachable through more than one connector
+            if other_id not in seen_second or candidate["exchanges"] > seen_second[other_id]["exchanges"]:
+                distance_km = scoring.haversine_km(user["lat"], user["lng"],
+                                                   candidate["user"]["lat"], candidate["user"]["lng"])
+                seen_second[other_id] = {
+                    "user": candidate["user"], "exchanges": candidate["exchanges"],
+                    "rating": candidate["rating"], "distance_km": distance_km,
+                    "via": connector["user"]["id"],
+                }
+    second_degree = sorted(seen_second.values(), key=lambda c: c["exchanges"], reverse=True)[:max_second]
+    return {"direct": direct, "second_degree": second_degree}
+
+
 # --- reviews waiting to be written, and "moments" -----------------------------
 
 def meal_type(post_detail):
