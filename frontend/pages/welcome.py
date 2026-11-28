@@ -8,7 +8,7 @@ Feed/Map.
 """
 import streamlit as st
 
-from frontend import session
+from frontend import session, transitions
 from frontend.components.header import header
 from frontend.i18n import t
 from frontend import icons
@@ -116,8 +116,10 @@ with st.container(key="welcome_seek_half"):
 
 if arrow_offer or title_offer:
     st.session_state["mode"] = "offer"
+    transitions.set_direction("left")
     st.switch_page("frontend/pages/offer.py")
 if arrow_seek or title_seek:
     st.session_state["mode"] = "seek"
     st.session_state["preferred_kind"] = "food"
+    transitions.set_direction("right")
     st.switch_page("frontend/pages/feed.py")

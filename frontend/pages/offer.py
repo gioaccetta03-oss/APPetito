@@ -7,7 +7,7 @@ from html import escape
 import streamlit as st
 
 from backend import queries, scoring, services
-from frontend import icons, session, timefmt
+from frontend import icons, session, timefmt, transitions
 from frontend.components.avatar import avatar_html
 from frontend.components.header import header
 from frontend.components.post_card import open_detail
@@ -18,6 +18,7 @@ session.require_login()
 user = session.get_current_user()
 st.session_state["mode"] = "offer"
 header(t("welcome_offer_title"), back_to="frontend/pages/welcome.py", user=user, mode="offer")
+transitions.play_once()
 
 now = datetime.now()
 colors = active_colors()

@@ -5,7 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from backend import queries
-from frontend import filters, session
+from frontend import filters, session, transitions
 from frontend.components.header import header
 from frontend.components.moment_card import moment_card, moment_css
 from frontend.components.post_card import card_css, offer_card
@@ -20,6 +20,7 @@ OFFERS_PER_MOMENT = 2  # in "For you": one Moment after every two offers
 session.require_login()
 user = session.get_current_user()
 header(t("welcome_seek_title"), back_to="frontend/pages/welcome.py", user=user)
+transitions.play_once()
 if st.session_state.get("mode") != "seek":
     st.info(t("choose_mode"))
     st.page_link("frontend/pages/welcome.py", label=t("go_welcome"))
