@@ -12,8 +12,8 @@ import folium
 
 from frontend.theme import active_colors
 
-RADIUS_M = 350       # ~300-400 m: reads as "somewhere in here", not an address
-SELECTED_RADIUS_M = 420
+RADIUS_M = 140       # small enough that nearby offers don't overlap into one blob
+SELECTED_RADIUS_M = 170
 _BOWL = '<path d="M11 16h18v2.5H11z" fill="#fff"/><path d="M13.5 19a6.5 6.5 0 0 0 13 0z" fill="#fff"/>'
 _TUB = '<path d="M12.5 12.5h15V15h-15z" fill="#fff"/><path d="M14.2 16.5h11.6L24.6 26h-9.2z" fill="#fff"/>'
 
