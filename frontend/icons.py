@@ -34,6 +34,7 @@ _ICON_PATHS = {
     "tag": '<path d="M20 13l-7 7-9-9V4h7z"/><circle cx="8" cy="8" r="1.5"/>',
     "leaf_solid": '<path d="M12 3c-9 6-9 12 0 18 9-6 9-12 0-18z"/>',
     "chevron_left": '<polyline points="15 18 9 12 15 6"/>',
+    "chevron_right": '<polyline points="9 18 15 12 9 6"/>',
     "arrow_right": '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     "arrow_left": '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
     "check": '<polyline points="20 6 9 17 4 12"/>',

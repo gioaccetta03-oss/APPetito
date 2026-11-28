@@ -11,6 +11,7 @@ import streamlit as st
 from frontend import session
 from frontend.components.header import header
 from frontend.i18n import t
+from frontend import icons
 from frontend.icons import tomato_icon
 from frontend.theme import FONT_DISPLAY, active_colors
 
@@ -37,10 +38,27 @@ st.markdown(
     .st-key-welcome_arrow_offer button, .st-key-welcome_arrow_seek button {{
         background: rgba(255,255,255,0.18) !important;
         border: none !important; border-radius: 999px !important;
-        width: 3.6rem !important; height: 3.6rem !important; box-shadow: none !important;
+        width: 3.6rem !important; height: 3.6rem !important; min-height: 3.6rem !important;
+        padding: 0 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.12); position: relative;
+        transition: transform 0.15s ease-out, background 0.15s ease-out;
+    }}
+    .st-key-welcome_arrow_offer button:hover, .st-key-welcome_arrow_seek button:hover {{
+        background: rgba(255,255,255,0.3) !important; transform: scale(1.08);
     }}
     .st-key-welcome_arrow_offer button p, .st-key-welcome_arrow_seek button p {{
-        font-size: 1.7rem !important; line-height: 1;
+        font-size: 0 !important; line-height: 1;
+    }}
+    .st-key-welcome_arrow_offer button::after, .st-key-welcome_arrow_seek button::after {{
+        content: ""; position: absolute; inset: 0; margin: auto;
+        width: 1.5rem; height: 1.5rem; background-color: #FFFFFF;
+    }}
+    .st-key-welcome_arrow_offer button::after {{
+        -webkit-mask: url("{icons.data_uri('chevron_left', stroke_width=2.5)}") center / contain no-repeat;
+        mask: url("{icons.data_uri('chevron_left', stroke_width=2.5)}") center / contain no-repeat;
+    }}
+    .st-key-welcome_arrow_seek button::after {{
+        -webkit-mask: url("{icons.data_uri('chevron_right', stroke_width=2.5)}") center / contain no-repeat;
+        mask: url("{icons.data_uri('chevron_right', stroke_width=2.5)}") center / contain no-repeat;
     }}
     .st-key-welcome_arrow_seek {{ align-items: flex-end !important; }}
     .st-key-welcome_arrow_seek [data-testid="stElementContainer"] {{ width: auto !important; }}
