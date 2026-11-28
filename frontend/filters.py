@@ -10,6 +10,7 @@ from datetime import timedelta
 import streamlit as st
 
 from backend import queries, scoring
+from frontend import photos
 from frontend.i18n import t
 
 EXPIRY_WINDOWS = {"6h": 6, "12h": 12, "24h": 24, "48h": 48, "Any": None}
@@ -192,7 +193,9 @@ def compute_rows(user, filter_values, now):
 
     sort_by = filter_values["sort_by"]
     if sort_by == "Best match":
-        rows.sort(key=lambda r: r["score"], reverse=True)
+        # A real dish photo breaks a near-tie: same match quality, but one gives
+        # you a better idea of what you're actually getting.
+        rows.sort(key=lambda r: (r["score"], photos.is_real_photo(r["post"].get("photo_url"))), reverse=True)
     elif sort_by == "Closest":
         rows.sort(key=lambda r: r["distance_km"])
     else:  # "Most urgent" (food) / "Soonest" (meal)
