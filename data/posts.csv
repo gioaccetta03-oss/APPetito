@@ -18,7 +18,7 @@ id,user_id,kind,title,description,status,sealed_packaged,lat,lng,created_at,phot
 23,12,meal,Curry & chat,,closed,,48.1190,-1.6700,day-3 12:00,,"5 square de la Demo, 35000 Rennes (made-up address)",dinner,,,,
 24,12,meal,Sunday lunch,,closed,,48.1190,-1.6700,day-7 12:00,,,lunch,,,,
 25,8,food,Bread and fruit,,closed,1,48.1100,-1.6700,day-6 12:00,,,,,,,
-26,1,meal,Pasta night,"Pasta al pomodoro, the way we make it at home.",open,,48.1173,-1.6778,day-1 12:00,,"14 passage de la Demo, 35000 Rennes (made-up address)",dinner,,,,
+26,1,meal,Pasta night,"A big pot of pasta al pomodoro with plenty of basil. The louder the table, the better.",open,,48.1173,-1.6778,day-1 12:00,,"14 passage de la Demo, 35000 Rennes (made-up address)",dinner,,,,
 27,1,food,Fridge giveaway,,open,1,48.1173,-1.6778,day-1 12:00,,"14 passage de la Demo, 35000 Rennes (made-up address)",,"Yogurts, tomatoes and carrots",Everything good until the weekend,day+3 10:00,day+3 18:00
 100,10,meal,Carbonara evening,,closed,,48.1205,-1.6755,day-9 12:00,assets/placeholders/tile_2.png,,dinner,,,,
 101,10,meal,Risotto and board games,,closed,,48.1205,-1.6755,day-14 12:00,assets/placeholders/tile_3.png,,dinner,,,,

@@ -17,7 +17,7 @@ DEMO_USER_ID = "1"
 
 # A made-up value that only fills the login screen's password box (shown as
 # dots). It protects nothing and is never checked -- never put a real one here.
-DEMO_LOGIN_PASSWORD = "demo-giulia"
+DEMO_LOGIN_PASSWORD = "demo-pedro"
 
 
 def get_current_user_id():

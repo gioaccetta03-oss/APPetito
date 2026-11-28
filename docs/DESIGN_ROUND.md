@@ -29,10 +29,10 @@
 |---|---|---|
 | Map | Busier street map, a short credit line | The pale tile style needs an API key; standard tiles are faded instead. The credit is required. |
 | Distances | "< 1 km" instead of "0.4 km" | The "approximate distance only" privacy setting is on by default (switch it off in Settings). |
-| Feed | Marco's card says "Open the chat" | The chat mockup shows Giulia already accepted. |
+| Feed | Marco's card says "Open the chat" | The chat mockup shows the demo user already accepted. |
 | Feed | Tags are Vegan / Lactose free / Nut free | Tags are computed from the ingredients, never typed by hand. |
 | Sara | Rated 4.9, not 4.8 | 7 reviews can't average 4.8. |
-| Messages | Also Luca and Amara | They are the pending requests on Giulia's own offers. |
+| Messages | Also Luca and Amara | They are the pending requests on Pedro's own offers. |
 | Offer home | "Your tables", "Tomorrow" after 13:30; 0.8 kg CO2 | See "Dates" below; the CO2 figure is computed. |
 | Review prompt | Outline stars; comment and "Post review" appear after picking stars; photos in a popover | Native widgets. |
 | Chat | Bottom bar stays; camera opens an uploader popover; arrow send button | The written brief asks for the bar; native chat input. |

@@ -54,7 +54,7 @@ See `docs/DESIGN_ROUND.md` for the differences from the mockups, the team to-dos
 | `backend/scoring.py`, `impact.py` | Pure functions: diets and allergens, distance, match score; CO2 and impact assumptions. |
 | `backend/geo.py`, `calendar_export.py`, `seed_dates.py` | Approximate public locations, `.ics` files, clock-relative demo dates. |
 | `backend/demo_bot.py`, `photos.py`, `models.py` | The simulated other side; photo storage; table and column names. |
-| `data/*.csv` | Demo data following the mockups (demo account: Giulia). |
+| `data/*.csv` | Demo data following the mockups (demo account: Pedro). |
 | `design/mockups/`, `design/screenshots/` | The designer's mockups and screenshots of the app. |
 | `assets/placeholders/` | Placeholder "Photo" tiles. Replace the files (same names) with real photos. |
 | `supabase/` | `schema.sql` (fresh install), `migration_002_...` and `migration_003_design.sql` (upgrades), `after_seed.sql`. |

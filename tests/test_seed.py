@@ -82,7 +82,9 @@ def test_marco_matches_the_profile_mockup(real_data):
 
 
 def test_demo_user_story(real_data):
-    assert queries.get_user("1")["name"].startswith("Giulia")
+    me = queries.get_user("1")
+    assert (me["name"], me["email"]) == ("Pedro Carrá", "pedro.carra@campus.test")
+    assert me["study_year_programme"] == "Erasmus student, Foreign Literature"
     pending = queries.get_pending_reviews("1")
     assert [item["post"]["title"] for item in pending] == ["Curry & chat"]
     inbox = [item["other"]["name"].split()[0] for item in queries.get_inbox("1")]
