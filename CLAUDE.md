@@ -65,6 +65,13 @@ Guidance for anyone (human or AI) working in this repo during the hackathon.
   other pending request on it is auto-declined with its own system message. A new request is only
   sent through `frontend/components/request_action.start_request()` (Feed card button and post
   detail); accept/decline/done are called only from `conversation.py` (and Offer home).
+- The match score has one weight set per kind (`scoring.WEIGHTS_MEAL`, `WEIGHTS_FOOD`);
+  interests and language never count for food.
+- Payment is **simulated**: only through `services.choose_payment_method()` / `mark_paid()`
+  (payer only, after acceptance, paid offers only). Never collect card or bank details.
+- Back arrows on Profile, Settings and offer details use `navigation_history.go_back`.
+- A local picture counts as a real photo only under `assets/uploads/` or `assets/photos/`
+  (and only if the file exists); anything else shows the illustration.
 - `backend/demo_bot.py` is the **only** module allowed to act as someone other than the logged-in
   user (it plays the NPC owner's side when the demo account is the seeker). Its state lives in
   `st.session_state`, not the database, and it's always possible to disable

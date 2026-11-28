@@ -23,6 +23,20 @@
   offers whose time had passed still listed; an offer with no ingredients being
   treated as safe for any diet.
 
+## Adjustments round (after the design round)
+
+- **Demo account:** Pedro Carrá (Toledo, Erasmus in Rennes). Same offers, chats and stats.
+  The mockup images still show the earlier demo name; they are the designer's files.
+- **Food match score:** distance, rating and timing only (33% / 27% / 40%); meals unchanged.
+- **Back arrow** on Profile and Settings, returning to the previous screen.
+- **Simulated payment** card in the chat once accepted; free offers show one line. The demo
+  bot does not "confirm" payments: the payer's "paid" is recorded as it is.
+- **Real photos** (`assets/photos/`): pasta al forno (Marco, new meal), arancini (Luca, new
+  meal, 3 EUR a seat), bigné (Anna, new meal; also the photos of Luca's Moment about her
+  Sunday), tomatoes (Noah's offer, updated). No pizza or torta rustica photos were provided.
+  **Ingredients were guessed from the photos: the cooks should confirm them (allergens).**
+  Check that the team may publish each photo.
+
 ## Remaining differences from the mockups
 
 | Where | Difference | Why |
@@ -53,31 +67,36 @@ If the data was loaded before 13:30 and you present after 14:00, reset it.
 
 ## What teammates must do
 
-1. **Push to GitHub before 13:00 on Saturday** (nothing has been pushed from this work).
-2. If you use Supabase: run `supabase/migration_003_design.sql` in the SQL editor
-   (it has **never been run against a real project**, and Supabase mode has not
-   been tested since these changes: test it, or present in CSV mode). The mockup
-   demo data lives in the CSVs; `scripts/seed_supabase.py` loads it into an
-   **empty** project only.
-3. Replace the placeholder photos in `assets/placeholders/` (keep the file names).
-4. The CO2 values for Parmesan, chili and apple are unsourced estimates: source
-   them or say so.
+1. Pull `main` before changing anything. Final push deadline: Saturday 13:00.
+2. **Supabase only:** run `supabase/migration_003_design.sql` (if not done yet), then
+   `supabase/migration_004_adjustments.sql`. Neither has been run on a real project, and
+   Supabase mode is untested: test it, or present in CSV mode. The migrations add columns,
+   tables and ingredients only -- they do **not** bring Pedro, the new offers or the photos.
+   For those, seed an **empty** project: `schema.sql`, then `scripts/seed_supabase.py`
+   (it uploads the dish photos to the public `photos` bucket; if an upload is refused it
+   keeps the repository path, which works because the files ship with the app), then
+   `after_seed.sql`.
+3. Replace the remaining placeholder tiles in `assets/placeholders/` if you have more photos.
+4. The CO2 values for parmesan, chili, apple, breadcrumbs, wheat flour, cream and dark
+   chocolate are unsourced estimates: source them or say so.
 5. On a new computer, create your own `.venv` (see the README).
 
 ## 60-second demo script
 
-Restart the app first, then log in. Every step below was run on the demo data.
+Restart the app first (see "Dates" above), then press **Log in** (already filled in for Pedro).
+The steps were run in an automated browser on the demo data; the timing was not rehearsed.
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Welcome screen | "Two sides: set the table, or save me a seat." Tap **Save me a seat**. |
-| 0:05 | Feed: scroll a little | "Ranked by a match score. Luca's review of Anna's lunch shows up as a Moment." |
-| 0:12 | **Map** tab, type **potluck** in the search bar, press Enter, tap the pin | "Pins are approximate: nobody's address is public." |
-| 0:20 | Tap the bottom card, point at **Why this match?** | "Every point of the score is explained." |
-| 0:26 | **Save me a seat** | The chat opens; wait about 5 s, Hana replies and accepts. "Now the address, map link and calendar appear." |
-| 0:36 | **Messages** tab, tap **Marco's avatar** | "14 tables, 41 guests, 18 kg of CO2 saved." |
-| 0:43 | **Feed** tab, then the **back** arrow | Back to the welcome screen. |
-| 0:46 | **I'll set the table**, press **Accept** next to Luca | "3 of 4 seats taken." |
+| 0:00 | Welcome screen | "Pedro just arrived from Toledo." Tap **Save me a seat**. |
+| 0:04 | Feed: scroll to the photo cards | "Real dishes from students, ranked by a match score." |
+| 0:11 | **Map** tab, search **arancini**, press Enter, tap the pin | "Pins are approximate: nobody's address is public." |
+| 0:18 | Tap the bottom card, point at **Why this match?** | "Every point is explained. For food pick-ups, hobbies and language don't count." |
+| 0:24 | **Save me a seat**, wait about 5 s | Luca accepts: address, map link and calendar appear. |
+| 0:32 | Scroll to **Payment**, pick **Bank transfer**, **Pay now (demo)** | "A simulated payment: no card details, ever." |
+| 0:39 | Tap **Luca** at the top, then the **back** arrow | "He cooks Sicilian: his photos are on his profile." |
+| 0:44 | **Feed** tab, then the **back** arrow | Back to the welcome screen. |
+| 0:47 | **I'll set the table**, press **Accept** next to Luca | "He wants to join Pedro's pasta night too: 3 of 4 seats taken." |
 | 0:52 | **Host a meal**: type a title, tap **+ Eggs**, **Set the table** | "The allergen warning writes itself." |
 
 If the bot doesn't answer, check Settings -> Demo controls.

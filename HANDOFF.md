@@ -1,8 +1,9 @@
-# HANDOFF -- design/mockup redesign: all 10 steps done
+# HANDOFF -- design redesign and adjustments round done
 
-All steps are committed on `main`: 1-2 design system and welcome, 3 feed,
-4 map, 5 messages and chat, 6 profile and settings, 7 offer side, 8 post
-detail, 9 demo data, 10 tests, screenshots and docs. **Nothing is pushed.**
+Done and committed on `main`: the 10-step redesign, the login page, and the adjustments
+round (food match score, back arrows, Pedro Carrá as demo account, simulated payment
+with `supabase/migration_004_adjustments.sql`, real dish photos). Team to-dos, photo
+mapping and the demo script are in `docs/DESIGN_ROUND.md`.
 
 Read `CLAUDE.md` (styling and architecture rules), `README.md` and
 `docs/DESIGN_ROUND.md` (differences from the mockups, team to-dos, demo
@@ -10,7 +11,7 @@ script). Code freeze: Saturday 28 November, 11:00; push by 13:00.
 
 ## State
 
-- `pytest -q`: 232 passed.
+- `pytest -q`: 262 passed.
 - `scripts/screenshot_pages.py`: 0 failed checks at 390x844 and 1440x900, plus a
   colour-blind pass. The demo script was run end to end with a temporary script.
 - Decision made by the user: keep the 6-hour accept rule; seeded "tonight"
@@ -18,7 +19,7 @@ script). Code freeze: Saturday 28 November, 11:00; push by 13:00.
 
 ## Open items (bug fixes / polish only after the freeze)
 
-- `migration_003_design.sql` never run on a real Supabase project; Supabase mode
+- `migration_003_design.sql` and `migration_004_adjustments.sql` never run on a real Supabase project; Supabase mode
   untested since the redesign. `seed_supabase.py` is for an empty project only.
 - Dark mode not re-checked visually. Some Settings and filter labels are
   English only.

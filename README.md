@@ -25,6 +25,12 @@ calendar file appear only after acceptance.
 **Offering:** Offer home shows your CO2 total, your current offers and the requests waiting for
 you; two forms publish a meal or a food giveaway, with a live allergen notice.
 
+**Payment (simulated):** once a request is accepted, the chat shows a payment card (generic
+methods; no money moves and no card or bank details are asked). Free offers say so.
+
+**Match score:** meals count distance, shared interests, language, rating and timing; food
+pick-ups only distance, rating and timing (see `docs/METHODOLOGY.md`).
+
 **Profiles** show tables hosted, guests, CO2 saved, photos and reviews; you can follow someone or
 send a direct message. **Settings** has the colour-blind palette, best-effort dark mode, language
 (EN/FR/IT), location, privacy, profile editing and **Demo controls** (reset data, force a
@@ -56,6 +62,7 @@ See `docs/DESIGN_ROUND.md` for the differences from the mockups, the team to-dos
 | `backend/demo_bot.py`, `photos.py`, `models.py` | The simulated other side; photo storage; table and column names. |
 | `data/*.csv` | Demo data following the mockups (demo account: Pedro). |
 | `design/mockups/`, `design/screenshots/` | The designer's mockups and screenshots of the app. |
+| `assets/photos/` | Real dish photos, resized and stripped of metadata by `scripts/prepare_photos.py <folder with originals>` (originals are not kept in the repository). |
 | `assets/placeholders/` | Placeholder "Photo" tiles. Replace the files (same names) with real photos. |
 | `supabase/` | `schema.sql` (fresh install), `migration_002_...` and `migration_003_design.sql` (upgrades), `after_seed.sql`. |
 | `scripts/` | `seed_supabase.py`, `generate_placeholder_images.py`, `screenshot_pages.py`. |
@@ -143,6 +150,10 @@ bucket (step 3 above) for uploads to work.
 **Then, for the design round,** also run `supabase/migration_003_design.sql` (new profile and
 post columns, post and review photos, likes, follows, direct messages, three ingredients). It
 keeps all existing data (one column also becomes optional) and is meant to be safe to run twice.
+
+**Then** run `supabase/migration_004_adjustments.sql` (payment columns and four ingredients; adds
+only). Dish photos: `scripts/seed_supabase.py` uploads `assets/photos/` to the public `photos`
+bucket when seeding an empty project.
 
 From then on, `streamlit run app.py` talks to Supabase instead of the CSVs.
 
